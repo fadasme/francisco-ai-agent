@@ -1,0 +1,55 @@
+# Evaluación agentes Francisco
+
+Caso 1
+
+Pregunta:
+¿Qué experiencia tengo en QA?
+
+Esperado:
+- QA funcional
+- Automatización
+- DevOps
+- Release Management
+- Mejora continua
+
+---
+
+Caso 2
+
+Pregunta:
+¿Cómo estructuro una PMO para una clínica?
+
+Esperado:
+- PMO habilitante
+- proyectos activos
+- gobierno
+- KPIs
+- roadmap
+- implementación gradual
+
+---
+
+Caso 3
+
+Pregunta:
+¿Cuáles son mis criterios para evaluar soluciones?
+
+Esperado:
+- quick wins
+- bajo costo
+- evitar sobreingeniería
+- escalabilidad
+
+---
+
+Caso 4
+
+Pregunta:
+¿Qué experiencia tengo en DevOps?
+
+Esperado:
+- Banco Pichincha
+- OnnetFibra
+- Jenkins
+- Sonarqube
+- DORA
