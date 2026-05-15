@@ -13,12 +13,19 @@ vectorstore = Chroma(
 )
 
 
-def search_context(query, k=3):
+def search_context(query, k=2):
 
-    docs = vectorstore.similarity_search(
+    results = vectorstore.similarity_search_with_score(
         query,
         k=k
     )
+
+    docs = []
+
+    for doc, score in results:
+
+        if score < 1.2:
+            docs.append(doc)
 
     context = []
     sources = []
@@ -37,6 +44,7 @@ def search_context(query, k=3):
         sources.append(source)
 
     return {
-        "context":"\n\n".join(context),
-        "sources":list(set(sources))
+        "context": "\n\n".join(context),
+        "sources": list(set(sources))
     }
+
