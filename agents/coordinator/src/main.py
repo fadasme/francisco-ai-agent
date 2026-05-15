@@ -1,6 +1,20 @@
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
 
+
+def print_result(result):
+
+    print("\nAgente:\n")
+    print(result["response"])
+
+    print("\nFuentes:")
+
+    for source in result["sources"]:
+        print("-", source)
+
+    print()
+
+
 while True:
 
     q=input("Tú: ")
@@ -17,16 +31,16 @@ while True:
             "qa",
             "arquitectura",
             "pipeline",
-            "automatización"
+            "automatización",
+            "ci/cd",
+            "release"
         ]
     ):
 
-        print(
-            technical(q)
-        )
+        result=technical(q)
 
     else:
 
-        print(
-            strategist(q)
-        )
+        result=strategist(q)
+
+    print_result(result)
