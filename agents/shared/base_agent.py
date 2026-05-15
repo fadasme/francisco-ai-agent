@@ -15,21 +15,31 @@ class BaseAgent:
             temperature=0.4
         )
 
-    def run(self, query):
+    def build_rag_query(self, query):
 
-        rag_query = f"""
+        lower = query.lower()
+
+        if "qa" in lower or "devops" in lower:
+            return f"""
 {query}
 
-Priorizar documentos relacionados al topic de la sesión.
-
-Si el topic es PMO clínica, priorizar:
-- PMO clínica
-- oficina de proyectos clínica
-- Value Management Office
-- roadmap
-- gobierno
-- proyectos activos
+Priorizar documentos relacionados con:
+QA, calidad de software, automatización, DevOps, CI/CD, Release Management, DORA Metrics.
 """
+
+        if "pmo" in lower or "clínica" in lower or "clinica" in lower:
+            return f"""
+{query}
+
+Priorizar documentos relacionados con:
+PMO clínica, oficina de proyectos clínica, Value Management Office, roadmap, gobierno, proyectos activos.
+"""
+
+        return query
+
+    def run(self, query):
+
+        rag_query = self.build_rag_query(query)
 
         rag = search_context(
             rag_query
@@ -44,6 +54,7 @@ REGLAS OBLIGATORIAS:
 - Sé ejecutivo
 - Usa listas
 - Usa el contexto recuperado como fuente principal
+- Si el contexto no contiene la respuesta, dilo explícitamente
 
 ROL:
 
