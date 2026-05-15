@@ -17,21 +17,33 @@ class BaseAgent:
 
     def run(self, query):
 
-        rag = search_context(query)
+        rag_query = f"""
+{query}
+
+Priorizar documentos relacionados al topic de la sesión.
+
+Si el topic es PMO clínica, priorizar:
+- PMO clínica
+- oficina de proyectos clínica
+- Value Management Office
+- roadmap
+- gobierno
+- proyectos activos
+"""
+
+        rag = search_context(
+            rag_query
+        )
 
         prompt = f"""
 REGLAS OBLIGATORIAS:
 
-- Responde SIEMPRE en español.
-- Usa español chileno neutral.
-- Nunca cambies idioma.
-- Sé ejecutivo.
-- Sé técnico pero entendible.
-- Usa listas.
-- No inventes información.
-- Usa solo contexto recuperado cuando exista.
-- Si faltan datos, dilo explícitamente.
-- Evita respuestas excesivamente largas.
+- Responde SIEMPRE en español
+- Usa español chileno neutral
+- No inventes información
+- Sé ejecutivo
+- Usa listas
+- Usa el contexto recuperado como fuente principal
 
 ROL:
 
@@ -47,7 +59,11 @@ PREGUNTA:
 """
 
         response = self.llm.invoke(
-            [HumanMessage(content=prompt)]
+            [
+                HumanMessage(
+                    content=prompt
+                )
+            ]
         )
 
         return {
