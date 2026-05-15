@@ -1,14 +1,6 @@
 [
   {
     "role": "human",
-    "content": "hola "
-  },
-  {
-    "role": "ai",
-    "content": "¡Hola! ¿Cómo estás? Estoy aquí para ayudarte en tu proyecto de desarrollo de agentes locales y su eventual migración a infraestructuras más potentes.\n\n¿Tienes alguna pregunta específica o necesitas asistencia con un paso particular del proceso? Puedo guiarte a través de cada etapa, desde la configuración inicial hasta el monitoreo final."
-  },
-  {
-    "role": "human",
     "content": "\nContexto documental:\n\n# Perfil Francisco Adasme\n\nFrancisco está construyendo un ecosistema local de agentes IA en su MacBook.\n\nSu objetivo es crear una copia digital progresiva de su forma de trabajar, comunicar, decidir y resolver problemas.\n\nÁreas fuertes:\n- QA\n- DevOps\n- PMO\n- IA aplicada\n- Automatización\n- Gestión tecnológica\n- Arquitectura TI\n\nEstilo:\n- Ejecutivo\n- Claro.\n- Técnico pero entendible.\n- Pragmático.\n- Orientado a implementación real.\n\nPrioridad actual:\nPartir localmente con agentes IA y luego migrar a infraestructura más potente.\n\nPregunta usuario:\n\n¿Cuál es mi prioridad actual?\n"
   },
   {
@@ -78,5 +70,13 @@
   {
     "role": "ai",
     "content": "Tienes la siguiente experiencia en QA:\n\n- **Gestión de calidad de software**.\n- **QA funcional**.\n- **Automatización**.\n- **Integración QA en procesos DevOps**.\n- **Release Management**.\n- **Mejora continua**.\n\nEnfoque:\n- Calidad incorporada desde etapas tempranas.\n- Automatización progresiva.\n- Uso de métricas para medir el rendimiento.\n- Integración continua.\n- Foco en valor de negocio.\n\nIndicadores relevantes:\n- Lead Time\n- Deployment Frequency\n- Change Failure Rate\n- MTTR\n\nEstas habilidades te permiten asegurar la calidad del software desde tempranas etapas, utilizando automatización para mejorar la eficiencia y centrando tus esfuerzos en generar valor real."
+  },
+  {
+    "role": "human",
+    "content": "\nINSTRUCCIONES:\n\n- Usa contexto documental como verdad.\n- No inventes.\n- Sé breve.\n- Prioriza información recuperada.\n\nCONTEXTO:\n\n# Criterios de decisión Francisco\n\nCuando evalúa soluciones:\n\n1. Prioriza implementación real.\n2. Busca bajo costo inicial.\n3. Prefiere escalamiento gradual.\n4. Evita sobreingeniería.\n5. Prioriza mantenibilidad.\n6. Prefiere automatización.\n7. Evalúa riesgos operacionales.\n8. Busca quick wins antes de transformaciones grandes.\n\n# Criterios de decisión Francisco\n\nCuando evalúa soluciones:\n\n1. Prioriza implementación real.\n2. Busca bajo costo inicial.\n3. Prefiere escalamiento gradual.\n4. Evita sobreingeniería.\n5. Prioriza mantenibilidad.\n6. Prefiere automatización.\n7. Evalúa riesgos operacionales.\n8. Busca quick wins antes de transformaciones grandes.\n\n# Criterios de decisión Francisco\n\nCuando evalúa soluciones:\n\n1. Prioriza implementación real.\n2. Busca bajo costo inicial.\n3. Prefiere escalamiento gradual.\n4. Evita sobreingeniería.\n5. Prioriza mantenibilidad.\n6. Prefiere automatización.\n7. Evalúa riesgos operacionales.\n8. Busca quick wins antes de transformaciones grandes.\n\nPREGUNTA:\n\n¿Cómo suelo tomar decisiones?\n"
+  },
+  {
+    "role": "ai",
+    "content": "Cuando tomas decisiones, Francisco prioriza:\n\n1. **Implementación real**.\n2. **Bajo costo inicial**.\n3. **Escalamiento gradual**.\n4. **Evitando sobreingeniería**.\n5. **Mantenibilidad**.\n6. **Automatización**.\n7. **Evaluación de riesgos operacionales**.\n8. **Quick wins antes de transformaciones grandes**.\n\nEstos criterios te guían hacia decisiones pragmáticas y realistas."
   }
 ]

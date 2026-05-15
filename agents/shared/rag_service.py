@@ -21,8 +21,22 @@ def search_context(query, k=3):
     )
 
     context = []
+    sources = []
 
     for doc in docs:
-        context.append(doc.page_content)
 
-    return "\n\n".join(context)
+        context.append(
+            doc.page_content
+        )
+
+        source = doc.metadata.get(
+            "source",
+            "desconocido"
+        )
+
+        sources.append(source)
+
+    return {
+        "context":"\n\n".join(context),
+        "sources":list(set(sources))
+    }

@@ -128,8 +128,8 @@ conversation_history.extend(
     load_history()
 )
 
-print("\nFrancisco Communicator v0.5")
-print("RAG + Memoria + Persistencia activos")
+print("\nFrancisco Communicator v0.6")
+print("RAG + Persistencia + Fuentes")
 print("Escribe salir\n")
 
 
@@ -149,18 +149,20 @@ while True:
 
         break
 
-    context = search_context(
+    rag_result = search_context(
         user_input
     )
 
-    enhanced_input = f"""
-INSTRUCCIONES CRÍTICAS:
+    context = rag_result["context"]
+    sources = rag_result["sources"]
 
-- Usa contexto documental como fuente principal.
-- No inventes comandos.
-- No repitas pasos ya realizados.
-- Responde breve.
-- Prioriza información existente.
+    enhanced_input = f"""
+INSTRUCCIONES:
+
+- Usa contexto documental como verdad.
+- No inventes.
+- Sé breve.
+- Prioriza información recuperada.
 
 CONTEXTO:
 
@@ -184,6 +186,13 @@ PREGUNTA:
     print(
         f"\nAgente:\n{response.content}\n"
     )
+
+    print("Fuentes:")
+
+    for source in sources:
+        print("-", source)
+
+    print()
 
     conversation_history.append(
         AIMessage(
