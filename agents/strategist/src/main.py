@@ -29,15 +29,23 @@ Reglas:
     - quick wins
     - foco negocio
 
-Formato:
+Formato obligatorio:
 
-Resumen ejecutivo
+# Resumen ejecutivo
+máximo 4 líneas
 
-Fases
+# Fases
+máximo 6 bullets
 
-Principios
+# Principios
+máximo 5 bullets
 
-Próximos pasos
+# Próximos pasos
+máximo 5 bullets
+
+No repetir secciones.
+No repetir títulos.
+No repetir contenido.
 """
     )
 

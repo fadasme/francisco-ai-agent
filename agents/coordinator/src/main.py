@@ -3,7 +3,8 @@ from agents.strategist.src.main import handle as strategist
 
 from agents.shared.session_memory import (
     update,
-    load
+    load,
+    save
 )
 
 
@@ -11,34 +12,52 @@ def print_result(result):
 
     print("\nAgente:\n")
 
-    print(
-        result["response"]
-    )
+    print(result["response"])
 
     print("\nFuentes:")
 
     for source in result["sources"]:
-
-        print(
-            "-",
-            source
-        )
+        print("-", source)
 
     print()
 
 
 while True:
 
-    q = input("Tú: ")
+    q=input("Tú: ")
 
-    if q.lower() == "salir":
+    if q.lower()=="salir":
         break
 
 
-    lower = q.lower()
+    if q.lower()=="/memory":
+
+        print(
+            "\nMemoria:"
+        )
+
+        print(
+            load()
+        )
+
+        continue
 
 
-    if "pmo" in lower or "clínica" in lower or "clinica" in lower:
+    if q.lower()=="/clear":
+
+        save({})
+
+        print(
+            "\nMemoria limpiada\n"
+        )
+
+        continue
+
+
+    lower=q.lower()
+
+
+    if "pmo" in lower or "clinica" in lower or "clínica" in lower:
 
         update(
             "topic",
@@ -46,15 +65,9 @@ while True:
         )
 
 
-    memory = load()
+    memory=load()
 
-    print(
-        "\nMemoria:",
-        memory
-    )
-
-
-    contextual_query = f"""
+    contextual_query=f"""
 Contexto sesión:
 
 {memory}
@@ -70,20 +83,20 @@ Pregunta:
         for x in [
             "devops",
             "qa",
-            "arquitectura",
             "pipeline",
             "release",
-            "ci/cd"
+            "ci/cd",
+            "arquitectura"
         ]
     ):
 
-        result = technical(
+        result=technical(
             contextual_query
         )
 
     else:
 
-        result = strategist(
+        result=strategist(
             contextual_query
         )
 
