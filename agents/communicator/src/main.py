@@ -2,7 +2,13 @@ import json
 from pathlib import Path
 
 from langchain_ollama import ChatOllama
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage,
+    AIMessage
+)
+
+from agents.shared.rag_service import search_context
 
 MEMORY_FILE = Path("memory/conversations/session_history.json")
 MAX_HISTORY_MESSAGES = 20
@@ -22,77 +28,170 @@ with open(
 
 def message_to_dict(message):
     if isinstance(message, HumanMessage):
-        return {"role": "human", "content": message.content}
+        return {
+            "role": "human",
+            "content": message.content
+        }
+
     if isinstance(message, AIMessage):
-        return {"role": "ai", "content": message.content}
+        return {
+            "role": "ai",
+            "content": message.content
+        }
+
     return None
 
 
 def dict_to_message(item):
+
     if item["role"] == "human":
-        return HumanMessage(content=item["content"])
+        return HumanMessage(
+            content=item["content"]
+        )
+
     if item["role"] == "ai":
-        return AIMessage(content=item["content"])
+        return AIMessage(
+            content=item["content"]
+        )
+
     return None
 
 
 def load_history():
+
     if not MEMORY_FILE.exists():
         return []
 
     try:
-        with open(MEMORY_FILE, "r", encoding="utf-8") as f:
+
+        with open(
+            MEMORY_FILE,
+            "r",
+            encoding="utf-8"
+        ) as f:
+
             data = json.load(f)
 
-        messages = []
+        messages=[]
+
         for item in data:
-            msg = dict_to_message(item)
+
+            msg=dict_to_message(item)
+
             if msg:
                 messages.append(msg)
 
         return messages[-MAX_HISTORY_MESSAGES:]
 
     except Exception:
+
         return []
 
 
 def save_history(messages):
-    MEMORY_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    serializable = []
+    MEMORY_FILE.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    serializable=[]
+
     for msg in messages:
-        item = message_to_dict(msg)
+
+        item=message_to_dict(msg)
+
         if item:
             serializable.append(item)
 
-    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(serializable[-MAX_HISTORY_MESSAGES:], f, ensure_ascii=False, indent=2)
+    with open(
+        MEMORY_FILE,
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        json.dump(
+            serializable[-MAX_HISTORY_MESSAGES:],
+            f,
+            ensure_ascii=False,
+            indent=2
+        )
 
 
 conversation_history = [
-    SystemMessage(content=system_prompt)
+    SystemMessage(
+        content=system_prompt
+    )
 ]
 
-conversation_history.extend(load_history())
+conversation_history.extend(
+    load_history()
+)
 
-print("\nFrancisco Communicator v0.3")
-print("Memoria conversacional persistente activa.")
-print("Escribe 'salir' para terminar.\n")
+print("\nFrancisco Communicator v0.5")
+print("RAG + Memoria + Persistencia activos")
+print("Escribe salir\n")
+
 
 while True:
+
     user_input = input("Tú: ")
 
     if user_input.lower() == "salir":
-        save_history(conversation_history)
-        print("\nMemoria guardada correctamente.\n")
+
+        save_history(
+            conversation_history
+        )
+
+        print(
+            "\nMemoria guardada\n"
+        )
+
         break
 
-    conversation_history.append(HumanMessage(content=user_input))
+    context = search_context(
+        user_input
+    )
 
-    response = llm.invoke(conversation_history)
+    enhanced_input = f"""
+INSTRUCCIONES CRÍTICAS:
 
-    print(f"\nAgente:\n{response.content}\n")
+- Usa contexto documental como fuente principal.
+- No inventes comandos.
+- No repitas pasos ya realizados.
+- Responde breve.
+- Prioriza información existente.
 
-    conversation_history.append(AIMessage(content=response.content))
+CONTEXTO:
 
-    save_history(conversation_history)
+{context}
+
+PREGUNTA:
+
+{user_input}
+"""
+
+    conversation_history.append(
+        HumanMessage(
+            content=enhanced_input
+        )
+    )
+
+    response = llm.invoke(
+        conversation_history
+    )
+
+    print(
+        f"\nAgente:\n{response.content}\n"
+    )
+
+    conversation_history.append(
+        AIMessage(
+            content=response.content
+        )
+    )
+
+    save_history(
+        conversation_history
+    )
+
