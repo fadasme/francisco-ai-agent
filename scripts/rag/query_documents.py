@@ -1,24 +1,46 @@
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 
-DB_PATH = "memory/vectorstore/chroma"
-EMBED_MODEL = "nomic-embed-text"
+DB_PATH="memory/vectorstore/chroma"
 
-embeddings = OllamaEmbeddings(model=EMBED_MODEL)
+embeddings=OllamaEmbeddings(
+    model="nomic-embed-text"
+)
 
-vectorstore = Chroma(
+vectorstore=Chroma(
     persist_directory=DB_PATH,
     embedding_function=embeddings
 )
 
-query = input("Pregunta: ")
+query=input(
+    "Pregunta: "
+)
 
-results = vectorstore.similarity_search(query, k=3)
+results=vectorstore.similarity_search(
+    query,
+    k=8
+)
 
-print("\nResultados encontrados:\n")
+print(
+    "\nResultados encontrados:"
+)
 
-for i, doc in enumerate(results, start=1):
-    print(f"--- Resultado {i} ---")
-    print(f"Fuente: {doc.metadata.get('source')}")
-    print(doc.page_content)
-    print()
+for i,doc in enumerate(
+    results
+):
+
+    print(
+        f"\n--- Resultado {i+1} ---"
+    )
+
+    print(
+        "Fuente:",
+        doc.metadata.get(
+            "source"
+        )
+    )
+
+    print(
+        doc.page_content
+    )
+

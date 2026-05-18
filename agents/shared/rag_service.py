@@ -13,19 +13,61 @@ vectorstore = Chroma(
 )
 
 
-def search_context(query, k=2):
+def boost_by_topic(docs, query):
 
-    results = vectorstore.similarity_search_with_score(
+    lower = query.lower()
+
+    boosted = []
+
+    for doc in docs:
+
+        source = doc.metadata.get("source", "")
+
+        score = 0
+
+        if "devops" in lower:
+            if "devops_experience.md" in source:
+                score += 100
+
+        if "qa" in lower:
+            if "qa_experience.md" in source:
+                score += 100
+
+        if "pmo" in lower or "clinica" in lower or "clínica" in lower:
+            if "pmo_methodology.md" in source:
+                score += 100
+
+        boosted.append(
+            (
+                score,
+                doc
+            )
+        )
+
+    boosted.sort(
+        key=lambda x: x[0],
+        reverse=True
+    )
+
+    return [
+        doc
+        for score, doc in boosted
+    ]
+
+
+def search_context(query, k=8):
+
+    docs = vectorstore.similarity_search(
         query,
         k=k
     )
 
-    docs = []
+    docs = boost_by_topic(
+        docs,
+        query
+    )
 
-    for doc, score in results:
-
-        if score < 1.2:
-            docs.append(doc)
+    docs = docs[:5]
 
     context = []
     sources = []
@@ -41,10 +83,11 @@ def search_context(query, k=2):
             "desconocido"
         )
 
-        sources.append(source)
+        sources.append(
+            source
+        )
 
     return {
         "context": "\n\n".join(context),
-        "sources": list(set(sources))
+        "sources": list(dict.fromkeys(sources))
     }
-
