@@ -13,16 +13,46 @@ def detect_intent(q):
 
     lower=q.lower()
 
-    if any(x in lower for x in ["servicio","servicios","qué hace","que hace","implementa","ofrece"]):
+    if any(
+        x in lower
+        for x in [
+            "servicio",
+            "servicios",
+            "qué hace",
+            "que hace",
+            "implementa",
+            "ofrece"
+        ]
+    ):
         return "services"
 
-    if any(x in lower for x in ["herramienta","herramientas","stack","tecnología","tecnologias"]):
+
+    if any(
+        x in lower
+        for x in [
+            "herramienta",
+            "herramientas",
+            "stack",
+            "tecnología",
+            "tecnologias"
+        ]
+    ):
         return "tools"
 
-    if any(x in lower for x in ["experiencia","proyecto","casos"]):
+
+    if any(
+        x in lower
+        for x in [
+            "experiencia",
+            "proyecto",
+            "casos"
+        ]
+    ):
         return "experience"
 
+
     return "implementation"
+
 
 
 def services_response():
@@ -34,24 +64,24 @@ def services_response():
 Nexera implementa servicios tecnológicos orientados a gestión, calidad, automatización y mejora continua.
 
 # Líneas principales
-- PMO y Value Management Office.
-- QA funcional y gestión de calidad de software.
-- DevOps y CI/CD.
-- Release Management.
-- Automatización de procesos.
-- Gobierno TI y seguimiento ejecutivo.
-- Roadmaps tecnológicos.
-- Mejora continua basada en indicadores.
+- PMO y Value Management Office
+- QA funcional y gestión de calidad
+- DevOps y CI/CD
+- Release Management
+- Automatización
+- Gobierno TI
+- Roadmaps tecnológicos
+- Mejora continua
 
 # Enfoque
-- Implementación gradual.
-- Quick wins.
-- Bajo costo inicial.
-- Escalabilidad.
-- Evitar sobreingeniería.
-- Foco en valor de negocio.
+- Implementación gradual
+- Quick wins
+- Bajo costo inicial
+- Escalabilidad
+- Evitar sobreingeniería
+- Foco negocio
 """,
-        "sources": [
+        "sources":[
             "data/private/knowledge/pmo_methodology.md",
             "data/private/knowledge/qa_experience.md",
             "data/private/knowledge/devops_experience.md",
@@ -60,60 +90,178 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
     }
 
 
+
+def tools_response():
+
+    return {
+        "response": """
+# Stack DevOps Nexera
+
+Herramientas utilizadas según contexto y madurez del cliente.
+
+# CI/CD
+- Jenkins
+- Azure DevOps Pipelines
+- GitHub Actions
+
+# Calidad
+- Sonarqube
+- QA integrado DevOps
+- Automatización funcional
+
+# Repositorios
+- Git
+- Azure Repos
+- GitHub
+
+# Release
+- Release Management
+- Control cambios
+- versionamiento
+
+# Métricas
+- Lead Time
+- Deployment Frequency
+- Change Failure Rate
+- MTTR
+
+# Enfoque Nexera
+- Implementación gradual
+- Automatización progresiva
+- Quick wins
+- Evitar sobreingeniería
+"""
+        ,
+        "sources":[
+            "data/private/knowledge/devops_experience.md",
+            "data/private/knowledge/qa_experience.md",
+            "data/private/knowledge/francisco_decisions.md"
+        ]
+    }
+
+
+
 def print_result(result):
 
     print("\nAgente:\n")
-    print(result["response"])
+
+    print(
+        result["response"]
+    )
+
     print("\nFuentes:")
 
     for source in result["sources"]:
+
         print("-",source)
 
     print()
+
 
 
 while True:
 
     q=input("Tú: ")
 
+
     if q.lower()=="salir":
         break
 
+
     if q.lower()=="/memory":
-        print(load())
+
+        print(
+            load()
+        )
+
         continue
 
+
     if q.lower()=="/clear":
+
         save({})
-        print("Memoria limpiada")
+
+        print(
+            "Memoria limpiada"
+        )
+
         continue
+
 
     intent=detect_intent(q)
 
-    update("intent", intent)
+    update(
+        "intent",
+        intent
+    )
+
 
     lower=q.lower()
 
+
     if "pmo" in lower:
-        update("topic", "PMO")
+
+        update(
+            "topic",
+            "PMO"
+        )
+
 
     if "qa" in lower:
-        update("topic", "QA")
+
+        update(
+            "topic",
+            "QA"
+        )
+
 
     if "devops" in lower:
-        update("topic", "DevOps")
+
+        update(
+            "topic",
+            "DevOps"
+        )
+
 
     if intent=="services":
+
         result=services_response()
 
-    elif ("qa" in lower and "pmo" in lower):
+
+    elif intent=="tools":
+
+        result=tools_response()
+
+
+    elif (
+        "qa" in lower
+        and
+        "pmo" in lower
+    ):
+
         result=director(q)
 
-    elif any(x in lower for x in ["qa","devops","pipeline","release","arquitectura"]):
+
+    elif any(
+        x in lower
+        for x in [
+            "qa",
+            "devops",
+            "pipeline",
+            "release",
+            "arquitectura"
+        ]
+    ):
+
         result=technical(q)
 
+
     else:
+
         result=strategist(q)
 
-    print_result(result)
+
+    print_result(
+        result
+    )
 
