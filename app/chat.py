@@ -1,13 +1,8 @@
 import streamlit as st
 
-from agents.technical.src.main import handle as technical
-from agents.strategist.src.main import handle as strategist
-from agents.director.src.main import handle as director
-
-from agents.shared.session_memory import (
-    load,
-    update
-)
+from agents.coordinator.src.main import route
+from agents.shared.session_memory import load
+from agents.shared.health import check
 
 
 st.set_page_config(
@@ -15,128 +10,114 @@ st.set_page_config(
     layout="wide"
 )
 
+
 st.title(
     "Nexera AI"
 )
 
 
+# =========================
+# SIDEBAR
+# =========================
+
+st.sidebar.title(
+    "Nexera Status"
+)
+
+health=check()
+
+st.sidebar.code(
+    health
+)
+
+
+st.sidebar.divider()
+
 st.sidebar.title(
     "Contexto activo"
 )
 
-memory = load()
+memory=load()
 
 st.sidebar.json(
     memory
 )
 
 
-if "history" not in st.session_state:
+# =========================
+# CHAT HISTORY
+# =========================
 
-    st.session_state.history = []
+if "messages" not in st.session_state:
+
+    st.session_state.messages=[]
 
 
-question = st.chat_input(
+for msg in st.session_state.messages:
+
+    with st.chat_message(
+        msg["role"]
+    ):
+
+        st.markdown(
+            msg["content"]
+        )
+
+
+# =========================
+# INPUT
+# =========================
+
+prompt=st.chat_input(
     "Escribe una consulta..."
 )
 
 
-if question:
+if prompt:
 
-    lower = question.lower()
-
-    if "pmo" in lower:
-
-        update(
-            "topic",
-            "PMO"
-        )
-
-    if (
-        "clinica" in lower
-        or
-        "clínica" in lower
-    ):
-
-        update(
-            "industry",
-            "salud"
-        )
-
-    if "qa" in lower:
-
-        update(
-            "topic",
-            "QA"
-        )
-
-    if "devops" in lower:
-
-        update(
-            "topic",
-            "DevOps"
-        )
-
-    if (
-        "qa" in lower
-        and
-        "pmo" in lower
-    ):
-
-        result = director(
-            question
-        )
-
-    elif any(
-        x in lower
-        for x in [
-            "qa",
-            "devops",
-            "pipeline",
-            "release",
-            "ci/cd",
-            "arquitectura"
-        ]
-    ):
-
-        result = technical(
-            question
-        )
-
-    else:
-
-        result = strategist(
-            question
-        )
-
-    st.session_state.history.append(
-        (
-            question,
-            result
-        )
+    st.session_state.messages.append(
+        {
+            "role":"user",
+            "content":prompt
+        }
     )
 
 
-for q, r in st.session_state.history:
+    result=route(
+        prompt
+    )
 
-    with st.chat_message(
-        "user"
-    ):
 
-        st.write(q)
+    response=result[
+        "response"
+    ]
 
-    with st.chat_message(
-        "assistant"
-    ):
 
-        st.write(
-            r["response"]
+    sources="\n\n---\nFuentes:\n"
+
+    for s in result[
+        "sources"
+    ]:
+
+        sources+=(
+            f"\n- {s}"
         )
 
-        st.caption(
-            "Fuentes: "
-            +
-            ", ".join(
-                r["sources"]
-            )
-        )
+
+    final=(
+        response
+        +
+        sources
+    )
+
+
+    st.session_state.messages.append(
+        {
+            "role":"assistant",
+            "content":final
+        }
+    )
+
+
+    st.rerun()
+
