@@ -1,7 +1,5 @@
 {
-  "identity": "Nexera",
-  "topic": "QA",
-  "industry": "",
-  "intent": "services",
-  "depth": "deep"
+  "intent": "implementation",
+  "depth": "normal",
+  "topic": "QA"
 }

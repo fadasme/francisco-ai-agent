@@ -9,16 +9,23 @@ from agents.shared.health import check
 def detect_intent(q):
     lower = q.lower().strip()
 
-    if lower in ["hola", "buenas", "buenos días", "buenos dias", "buenas tardes", "buenas noches"]:
+    if lower in [
+        "hola",
+        "buenas",
+        "buenos días",
+        "buenos dias",
+        "buenas tardes",
+        "buenas noches"
+    ]:
         return "smalltalk"
 
-    if any(x in lower for x in ["servicio", "servicios", "qué hace", "que hace", "ofrece"]):
+    if any(x in lower for x in ["servicio", "servicios", "ofrece", "implementa"]):
         return "services"
 
     if any(x in lower for x in ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
         return "tools"
 
-    if any(x in lower for x in ["experiencia", "experiencias", "proyecto", "proyectos", "casos", "clientes"]):
+    if any(x in lower for x in ["experiencia", "casos", "clientes", "proyectos"]):
         return "experience"
 
     return "implementation"
@@ -30,23 +37,15 @@ def detect_depth(q):
     if any(
         x in lower
         for x in [
-            "profundiza",
             "detalle",
             "detallado",
-            "explícame",
             "explicame",
-            "paso a paso",
-            "roadmap",
-            "propuesta",
-            "plan",
+            "explícame",
             "completo",
-            "en profundidad",
-            "necesito saber",
-            "cómo",
-            "como",
-            "incluye",
-            "entregables",
-            "beneficios"
+            "roadmap",
+            "plan",
+            "paso a paso",
+            "necesito saber"
         ]
     ):
         return "deep"
@@ -54,19 +53,116 @@ def detect_depth(q):
     return "normal"
 
 
+def needs_clarification(q):
+    lower = q.lower().strip()
+
+    explicit_topics = [
+        "qa",
+        "devops",
+        "pmo",
+        "release",
+        "assessment",
+        "ia",
+        "agente",
+        "agentes",
+        "servicio",
+        "servicios"
+    ]
+
+    if any(topic in lower for topic in explicit_topics):
+        return False
+
+    memory = load()
+    topic = memory.get("topic", "")
+
+    if topic:
+        return False
+
+    ambiguous_patterns = [
+        "cuánto recurso",
+        "cuanto recurso",
+        "cuantos recursos",
+        "cuántos recursos",
+        "que recursos",
+        "qué recursos",
+        "cuanto demora",
+        "cuánto demora",
+        "cuanto tarda",
+        "cuánto tarda",
+        "cuanto tiempo",
+        "cuánto tiempo",
+        "cuanto cuesta",
+        "cuánto cuesta",
+        "como funciona",
+        "cómo funciona",
+        "como se implementa",
+        "cómo se implementa",
+        "que necesito",
+        "qué necesito",
+        "que etapas",
+        "qué etapas",
+        "cuantas personas",
+        "cuántas personas",
+        "cuanto equipo",
+        "cuánto equipo"
+    ]
+
+    for pattern in ambiguous_patterns:
+        if pattern in lower:
+            return True
+
+    words = lower.split()
+
+    if len(words) <= 4:
+        return True
+
+    return False
+
+
+def clarification_response():
+    return {
+        "response": """
+Necesito un poco más de contexto para responder con precisión.
+
+¿Sobre qué servicio o tema quieres consultar?
+
+1. PMO
+2. QA
+3. DevOps
+4. Release Management
+5. Assessment
+6. IA y Agentes
+
+Ejemplos:
+
+¿Cuántos recursos necesita QA?
+
+¿Cuánto demora implementar DevOps?
+
+¿Qué herramientas usa PMO?
+
+¿Qué entregables tiene un Assessment?
+""",
+        "sources": []
+    }
+
+
 def smalltalk_response():
     return {
         "response": """
-Hola, Nexera.
+Hola Nexera.
 
-Estoy operativo. Puedes consultarme sobre:
+Estoy operativo.
+
+Puedes preguntarme:
+
 - Servicios Nexera
 - PMO
 - QA
 - DevOps
 - herramientas
-- experiencia
-- implementación de soluciones
+- experiencias
+- implementaciones
 """,
         "sources": []
     }
@@ -80,46 +176,32 @@ def controlled_services_response():
 Nexera implementa servicios tecnológicos orientados a gestión, calidad, automatización e IA aplicada.
 
 # Líneas de servicio
-- PMO y Value Management Office.
-- QA funcional y calidad de software.
-- DevOps y CI/CD.
-- Release Management.
-- Automatización de procesos.
-- Gobierno TI y seguimiento ejecutivo.
-- Roadmaps tecnológicos.
-- Agentes IA, RAG y automatización con LLMs.
+
+- PMO y Value Management Office
+- QA funcional y calidad software
+- DevOps y CI/CD
+- Release Management
+- Automatización
+- Gobierno TI
+- Roadmaps tecnológicos
+- IA y Agentes
 
 # Enfoque
-- Implementación gradual.
-- Quick wins.
-- Bajo costo inicial.
-- Escalabilidad.
-- Evitar sobreingeniería.
-- Foco en valor de negocio.
+
+- implementación gradual
+- quick wins
+- foco negocio
+- bajo costo inicial
+- evitar sobreingeniería
 """,
         "sources": [
-            "data/private/knowledge/services.md",
-            "data/private/knowledge/pmo_methodology.md",
-            "data/private/knowledge/qa_experience.md",
-            "data/private/knowledge/devops_experience.md"
+            "data/private/knowledge/services.md"
         ]
     }
 
 
-def route(q):
-    intent = detect_intent(q)
-    depth = detect_depth(q)
-
-    update("intent", intent)
-    update("depth", depth)
-
+def update_topic_from_query(q):
     lower = q.lower()
-
-    if intent == "smalltalk":
-        return smalltalk_response()
-
-    if "pmo" in lower:
-        update("topic", "PMO")
 
     if "qa" in lower:
         update("topic", "QA")
@@ -127,76 +209,79 @@ def route(q):
     if "devops" in lower:
         update("topic", "DevOps")
 
-    # HÍBRIDO:
-    # Catálogo general de servicios → respuesta controlada
+    if "pmo" in lower:
+        update("topic", "PMO")
+
+    if "release" in lower:
+        update("topic", "Release Management")
+
+    if "assessment" in lower:
+        update("topic", "Assessment")
+
+    if "ia" in lower or "agente" in lower or "agentes" in lower:
+        update("topic", "IA y Agentes")
+
+
+def route(q):
+    if needs_clarification(q):
+        return clarification_response()
+
+    intent = detect_intent(q)
+    depth = detect_depth(q)
+
+    update("intent", intent)
+    update("depth", depth)
+
+    update_topic_from_query(q)
+
+    lower = q.lower()
+
+    if intent == "smalltalk":
+        return smalltalk_response()
+
     if intent == "services" and depth == "normal":
         return controlled_services_response()
 
-    # Detalle de servicios → RAG + agente
-    if intent == "services" and depth == "deep":
-        contextual_query = f"""
-Tipo consulta:
-Detalle de servicios Nexera
+    if intent == "services":
+        return strategist(q)
 
-Pregunta:
-{q}
-
-Reglas:
-- Usar base documental.
-- Reinterpretar información.
-- No inventar servicios.
-- Explicar beneficios, entregables, metodología y casos de uso.
-"""
-        return strategist(contextual_query)
-
-    # Herramientas → RAG técnico
     if intent == "tools":
-        contextual_query = f"""
-Tipo consulta:
-Herramientas y stack tecnológico
+        return technical(q)
 
-Pregunta:
-{q}
-
-Reglas:
-- Usar base documental.
-- No inventar herramientas.
-- Explicar para qué sirve cada herramienta.
-"""
-        return technical(contextual_query)
-
-    # Experiencia → RAG estricto
     if intent == "experience":
-        contextual_query = f"""
-Tipo consulta:
-Experiencia Nexera
-
-Pregunta:
-{q}
-
-Reglas:
-- No inventar clientes.
-- No inventar proyectos.
-- Usar solo experiencia documentada.
-- Si falta información, decirlo explícitamente.
-"""
-        return strategist(contextual_query)
-
-    contextual_query = f"""
-Nivel de profundidad:
-{depth}
-
-Pregunta:
-{q}
-"""
+        return strategist(q)
 
     if "qa" in lower and "pmo" in lower:
-        return director(contextual_query)
+        return director(q)
 
-    if any(x in lower for x in ["qa", "devops", "pipeline", "release"]):
-        return technical(contextual_query)
+    if any(
+        x in lower
+        for x in [
+            "qa",
+            "devops",
+            "pipeline",
+            "release"
+        ]
+    ):
+        return technical(q)
 
-    return strategist(contextual_query)
+    memory = load()
+    topic = memory.get("topic", "")
+
+    if topic:
+        contextual_query = f"""
+Contexto activo:
+{topic}
+
+Pregunta:
+{q}
+"""
+        if topic in ["QA", "DevOps", "Release Management", "Assessment"]:
+            return technical(contextual_query)
+
+        return strategist(contextual_query)
+
+    return strategist(q)
 
 
 def print_result(result):
@@ -205,10 +290,8 @@ def print_result(result):
 
     if result["sources"]:
         print("\nFuentes:")
-        for source in result["sources"]:
-            print("-", source)
-
-    print()
+        for s in result["sources"]:
+            print("-", s)
 
 
 def main():
@@ -238,3 +321,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
