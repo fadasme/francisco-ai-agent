@@ -1,46 +1,55 @@
-from langchain_chroma import Chroma
-from langchain_ollama import OllamaEmbeddings
+from agents.shared.rag_service import search_context
 
-DB_PATH="memory/vectorstore/chroma"
-
-embeddings=OllamaEmbeddings(
-    model="nomic-embed-text"
-)
-
-vectorstore=Chroma(
-    persist_directory=DB_PATH,
-    embedding_function=embeddings
-)
 
 query=input(
     "Pregunta: "
 )
 
-results=vectorstore.similarity_search(
+
+result=search_context(
     query,
     k=8
 )
 
+
 print(
-    "\nResultados encontrados:"
+    "\nResultados encontrados:\n"
 )
 
-for i,doc in enumerate(
-    results
-):
+
+contexts=result[
+    "context"
+].split(
+    "\n\n"
+)
+
+
+sources=result[
+    "sources"
+]
+
+
+for i,source in enumerate(sources):
 
     print(
-        f"\n--- Resultado {i+1} ---"
+        f"--- Resultado {i+1} ---"
     )
 
     print(
-        "Fuente:",
-        doc.metadata.get(
-            "source"
+        f"Fuente: {source}"
+    )
+
+    try:
+
+        print(
+            contexts[i][:1200]
         )
-    )
 
-    print(
-        doc.page_content
-    )
+    except:
+
+        print(
+            "[sin contenido]"
+        )
+
+    print()
 
