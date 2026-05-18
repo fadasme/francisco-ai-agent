@@ -3,7 +3,7 @@ from agents.shared.rag_service import (
     boost_by_topic
 )
 
-query = input(
+query=input(
     "Pregunta: "
 )
 
@@ -16,20 +16,19 @@ if not query.strip():
     raise SystemExit
 
 
-docs = vectorstore.similarity_search(
+docs=vectorstore.similarity_search(
     query,
-    k=20
+    k=50
 )
 
-docs = boost_by_topic(
+
+docs=boost_by_topic(
     docs,
     query
 )
 
 
-# eliminar fuentes repetidas
-
-unique_docs=[]
+unique=[]
 
 seen=set()
 
@@ -42,7 +41,7 @@ for doc in docs:
 
     if source not in seen:
 
-        unique_docs.append(
+        unique.append(
             doc
         )
 
@@ -51,7 +50,7 @@ for doc in docs:
         )
 
 
-docs=unique_docs[:8]
+docs=unique[:8]
 
 
 print(

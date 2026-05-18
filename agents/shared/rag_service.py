@@ -67,9 +67,7 @@ def allowed_sources(query):
 
         ]
 
-
     return []
-
 
 
 def boost_by_topic(
@@ -108,9 +106,7 @@ def boost_by_topic(
                 x in source
                 for x in allowed
             ):
-
                 continue
-
 
         score=0
 
@@ -132,12 +128,17 @@ def boost_by_topic(
             for x in [
                 "servicio",
                 "servicios",
-                "ofrece"
+                "ofrece",
+                "implementa"
             ]
         ):
 
             if "services/" in source:
                 score += 1500
+
+
+        if "workmate" in source:
+            score += 500
 
 
         boosted.append(
@@ -162,7 +163,7 @@ def boost_by_topic(
 
 def search_context(
     query,
-    k=20
+    k=50
 ):
 
     docs=vectorstore.similarity_search(
