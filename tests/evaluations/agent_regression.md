@@ -53,3 +53,16 @@ Esperado:
 - Jenkins
 - Sonarqube
 - DORA
+
+---
+
+Caso 5
+
+Pregunta:
+¿Qué experiencia tengo en QA?
+
+Esperado:
+- Debe recuperar qa_experience.md
+- No debe responder desde PMO clínica
+- No debe decir que Francisco no tiene experiencia QA
+- Debe mencionar QA funcional, automatización, DevOps y Release Management
