@@ -44,8 +44,11 @@ def detect_intent(q):
         x in lower
         for x in [
             "experiencia",
+            "experiencias",
             "proyecto",
-            "casos"
+            "proyectos",
+            "casos",
+            "clientes"
         ]
     ):
         return "experience"
@@ -61,11 +64,8 @@ def services_response():
         "response": """
 # Servicios Nexera
 
-Nexera implementa servicios tecnológicos orientados a gestión, calidad, automatización y mejora continua.
-
-# Líneas principales
 - PMO y Value Management Office
-- QA funcional y gestión de calidad
+- QA funcional y calidad de software
 - DevOps y CI/CD
 - Release Management
 - Automatización
@@ -79,13 +79,11 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
 - Bajo costo inicial
 - Escalabilidad
 - Evitar sobreingeniería
-- Foco negocio
 """,
         "sources":[
             "data/private/knowledge/pmo_methodology.md",
-            "data/private/knowledge/qa_experience.md",
             "data/private/knowledge/devops_experience.md",
-            "data/private/knowledge/francisco_decisions.md"
+            "data/private/knowledge/qa_experience.md"
         ]
     }
 
@@ -97,11 +95,9 @@ def tools_response():
         "response": """
 # Stack DevOps Nexera
 
-Herramientas utilizadas según contexto y madurez del cliente.
-
 # CI/CD
 - Jenkins
-- Azure DevOps Pipelines
+- Azure DevOps
 - GitHub Actions
 
 # Calidad
@@ -114,28 +110,52 @@ Herramientas utilizadas según contexto y madurez del cliente.
 - Azure Repos
 - GitHub
 
-# Release
-- Release Management
-- Control cambios
-- versionamiento
-
 # Métricas
 - Lead Time
 - Deployment Frequency
 - Change Failure Rate
 - MTTR
+""",
+        "sources":[
+            "data/private/knowledge/devops_experience.md"
+        ]
+    }
 
-# Enfoque Nexera
-- Implementación gradual
-- Automatización progresiva
-- Quick wins
-- Evitar sobreingeniería
-"""
-        ,
+
+
+def experience_response():
+
+    return {
+        "response": """
+# Experiencia Nexera
+
+# Banco Pichincha
+- Journey to Cloud
+- Coordinación técnica
+- DevOps
+- Automatización
+
+# OnnetFibra
+- Equipo QA
+- Release Management
+- Assessment DevOps
+
+# Workmate
+- Automatización SaaS
+- Buenas prácticas pipelines
+- Infraestructura
+
+# Capacidades transversales
+- PMO
+- QA
+- DevOps
+- Gobierno
+- Automatización
+- Mejora continua
+""",
         "sources":[
             "data/private/knowledge/devops_experience.md",
-            "data/private/knowledge/qa_experience.md",
-            "data/private/knowledge/francisco_decisions.md"
+            "data/private/profile/francisco_profile.md"
         ]
     }
 
@@ -144,15 +164,11 @@ Herramientas utilizadas según contexto y madurez del cliente.
 def print_result(result):
 
     print("\nAgente:\n")
-
-    print(
-        result["response"]
-    )
+    print(result["response"])
 
     print("\nFuentes:")
 
     for source in result["sources"]:
-
         print("-",source)
 
     print()
@@ -170,21 +186,14 @@ while True:
 
     if q.lower()=="/memory":
 
-        print(
-            load()
-        )
-
+        print(load())
         continue
 
 
     if q.lower()=="/clear":
 
         save({})
-
-        print(
-            "Memoria limpiada"
-        )
-
+        print("Memoria limpiada")
         continue
 
 
@@ -200,38 +209,26 @@ while True:
 
 
     if "pmo" in lower:
-
-        update(
-            "topic",
-            "PMO"
-        )
-
+        update("topic","PMO")
 
     if "qa" in lower:
-
-        update(
-            "topic",
-            "QA"
-        )
-
+        update("topic","QA")
 
     if "devops" in lower:
-
-        update(
-            "topic",
-            "DevOps"
-        )
+        update("topic","DevOps")
 
 
     if intent=="services":
 
         result=services_response()
 
-
     elif intent=="tools":
 
         result=tools_response()
 
+    elif intent=="experience":
+
+        result=experience_response()
 
     elif (
         "qa" in lower
@@ -241,20 +238,17 @@ while True:
 
         result=director(q)
 
-
     elif any(
         x in lower
         for x in [
             "qa",
             "devops",
             "pipeline",
-            "release",
-            "arquitectura"
+            "release"
         ]
     ):
 
         result=technical(q)
-
 
     else:
 
