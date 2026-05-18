@@ -6,8 +6,39 @@ from agents.shared.session_memory import update, load, save
 from agents.shared.health import check
 
 
+def detect_domain(q):
+    lower = q.lower()
+
+    if "devops" in lower:
+        return "DevOps"
+
+    if "qa" in lower:
+        return "QA"
+
+    if "pmo" in lower:
+        return "PMO"
+
+    if "release" in lower:
+        return "Release Management"
+
+    if "assessment" in lower:
+        return "Assessment"
+
+    if (
+        "ia" in lower
+        or "agente" in lower
+        or "agentes" in lower
+        or "ollama" in lower
+        or "openclaw" in lower
+    ):
+        return "IA y Agentes"
+
+    return ""
+
+
 def detect_intent(q):
     lower = q.lower().strip()
+    domain = detect_domain(q)
 
     if lower in [
         "hola",
@@ -19,14 +50,42 @@ def detect_intent(q):
     ]:
         return "smalltalk"
 
-    if any(x in lower for x in ["servicio", "servicios", "ofrece", "implementa"]):
-        return "services"
-
-    if any(x in lower for x in ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
+    if any(
+        x in lower
+        for x in [
+            "herramienta",
+            "herramientas",
+            "stack",
+            "tecnología",
+            "tecnologias"
+        ]
+    ):
         return "tools"
 
-    if any(x in lower for x in ["experiencia", "casos", "clientes", "proyectos"]):
+    if any(
+        x in lower
+        for x in [
+            "experiencia",
+            "casos",
+            "clientes",
+            "proyectos"
+        ]
+    ):
         return "experience"
+
+    if any(
+        x in lower
+        for x in [
+            "servicio",
+            "servicios",
+            "ofrece",
+            "implementa"
+        ]
+    ):
+        if domain:
+            return "implementation"
+
+        return "services"
 
     return "implementation"
 
@@ -45,7 +104,11 @@ def detect_depth(q):
             "roadmap",
             "plan",
             "paso a paso",
-            "necesito saber"
+            "necesito saber",
+            "de que se trata",
+            "de qué se trata",
+            "qué incluye",
+            "que incluye"
         ]
     ):
         return "deep"
@@ -56,15 +119,12 @@ def detect_depth(q):
 def needs_clarification(q):
     lower = q.lower().strip()
 
+    domain = detect_domain(q)
+
+    if domain:
+        return False
+
     explicit_topics = [
-        "qa",
-        "devops",
-        "pmo",
-        "release",
-        "assessment",
-        "ia",
-        "agente",
-        "agentes",
         "servicio",
         "servicios"
     ]
@@ -201,25 +261,29 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
 
 
 def update_topic_from_query(q):
-    lower = q.lower()
+    domain = detect_domain(q)
 
-    if "qa" in lower:
-        update("topic", "QA")
+    if domain:
+        update("topic", domain)
 
-    if "devops" in lower:
-        update("topic", "DevOps")
 
-    if "pmo" in lower:
-        update("topic", "PMO")
+def build_domain_query(q, domain, depth):
+    return f"""
+Dominio:
+{domain}
 
-    if "release" in lower:
-        update("topic", "Release Management")
+Nivel de profundidad:
+{depth}
 
-    if "assessment" in lower:
-        update("topic", "Assessment")
+Pregunta:
+{q}
 
-    if "ia" in lower or "agente" in lower or "agentes" in lower:
-        update("topic", "IA y Agentes")
+Instrucciones:
+- Responder sobre el dominio indicado.
+- No responder catálogo general de servicios salvo que el usuario pregunte por todos los servicios.
+- Usar el conocimiento específico del dominio.
+- Explicar qué es, qué incluye, herramientas, beneficios, experiencia y enfoque cuando aplique.
+"""
 
 
 def route(q):
@@ -228,6 +292,7 @@ def route(q):
 
     intent = detect_intent(q)
     depth = detect_depth(q)
+    domain = detect_domain(q)
 
     update("intent", intent)
     update("depth", depth)
@@ -242,6 +307,24 @@ def route(q):
     if intent == "services" and depth == "normal":
         return controlled_services_response()
 
+    if domain:
+        contextual_query = build_domain_query(
+            q,
+            domain,
+            depth
+        )
+
+        if domain in [
+            "QA",
+            "DevOps",
+            "Release Management",
+            "Assessment",
+            "IA y Agentes"
+        ]:
+            return technical(contextual_query)
+
+        return strategist(contextual_query)
+
     if intent == "services":
         return strategist(q)
 
@@ -254,17 +337,6 @@ def route(q):
     if "qa" in lower and "pmo" in lower:
         return director(q)
 
-    if any(
-        x in lower
-        for x in [
-            "qa",
-            "devops",
-            "pipeline",
-            "release"
-        ]
-    ):
-        return technical(q)
-
     memory = load()
     topic = memory.get("topic", "")
 
@@ -276,7 +348,13 @@ Contexto activo:
 Pregunta:
 {q}
 """
-        if topic in ["QA", "DevOps", "Release Management", "Assessment"]:
+        if topic in [
+            "QA",
+            "DevOps",
+            "Release Management",
+            "Assessment",
+            "IA y Agentes"
+        ]:
             return technical(contextual_query)
 
         return strategist(contextual_query)
