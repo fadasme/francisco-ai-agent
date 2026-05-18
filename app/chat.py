@@ -1,15 +1,22 @@
 import streamlit as st
+
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
+from agents.director.src.main import handle as director
+
 
 st.set_page_config(
     page_title="Francisco AI",
     layout="wide"
 )
 
-st.title("Francisco AI Agent")
+st.title(
+    "Francisco AI Agent"
+)
+
 
 if "history" not in st.session_state:
+
     st.session_state.history=[]
 
 
@@ -22,23 +29,39 @@ if question:
 
     lower=question.lower()
 
-    if any(
+
+    if (
+        "qa" in lower
+        and
+        "pmo" in lower
+    ):
+
+        result=director(
+            question
+        )
+
+
+    elif any(
         x in lower
         for x in [
             "qa",
             "devops",
             "pipeline",
             "release",
-            "ci/cd",
             "arquitectura"
         ]
     ):
 
-        result=technical(question)
+        result=technical(
+            question
+        )
+
 
     else:
 
-        result=strategist(question)
+        result=strategist(
+            question
+        )
 
 
     st.session_state.history.append(
@@ -54,7 +77,9 @@ for q,r in st.session_state.history:
     with st.chat_message(
         "user"
     ):
+
         st.write(q)
+
 
     with st.chat_message(
         "assistant"
@@ -71,4 +96,3 @@ for q,r in st.session_state.history:
                 r["sources"]
             )
         )
-
