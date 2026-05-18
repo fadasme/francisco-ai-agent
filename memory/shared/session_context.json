@@ -2,5 +2,6 @@
   "identity": "Nexera",
   "topic": "PMO",
   "industry": "",
-  "intent": "services"
+  "intent": "services",
+  "depth": "deep"
 }
