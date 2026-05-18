@@ -3,6 +3,7 @@ import streamlit as st
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
 from agents.director.src.main import handle as director
+from agents.shared.session_memory import load
 
 
 st.set_page_config(
@@ -13,6 +14,18 @@ st.set_page_config(
 st.title(
     "Francisco AI Agent"
 )
+
+
+st.sidebar.title(
+    "Contexto activo"
+)
+
+memory = load()
+
+st.sidebar.json(
+    memory
+)
+
 
 
 if "history" not in st.session_state:
