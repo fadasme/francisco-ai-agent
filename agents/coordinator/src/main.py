@@ -118,18 +118,12 @@ def detect_depth(q):
 
 def needs_clarification(q):
     lower = q.lower().strip()
-
     domain = detect_domain(q)
 
     if domain:
         return False
 
-    explicit_topics = [
-        "servicio",
-        "servicios"
-    ]
-
-    if any(topic in lower for topic in explicit_topics):
+    if any(topic in lower for topic in ["servicio", "servicios"]):
         return False
 
     memory = load()
@@ -260,6 +254,75 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
     }
 
 
+def controlled_devops_response():
+    return {
+        "response": """
+# Servicio DevOps Nexera
+
+## Qué es
+
+Servicio orientado a implementar prácticas DevOps, automatización, CI/CD, Release Management y mejora continua.
+
+El foco no es solo instalar herramientas. El objetivo es mejorar la forma en que los equipos construyen, prueban, liberan y operan software, reduciendo trabajo manual y aumentando trazabilidad.
+
+## Qué incluye
+
+- Assessment DevOps
+- CI/CD
+- Release Management
+- Journey to Cloud
+- Observabilidad
+- Automatización progresiva
+- Integración QA + DevOps
+- Métricas DORA
+
+## Herramientas y prácticas
+
+- Jenkins
+- Azure DevOps
+- GitHub Actions
+- Sonarqube
+- Git
+- Jira
+- Lead Time
+- Deployment Frequency
+- Change Failure Rate
+- MTTR
+
+## Beneficios
+
+- Menor trabajo manual
+- Mayor trazabilidad
+- Despliegues más controlados
+- Mejor visibilidad del proceso
+- Reducción de riesgos en liberaciones
+- Implementación gradual con quick wins
+
+## Enfoque Nexera
+
+- implementación real
+- automatización gradual
+- foco negocio
+- evitar sobreingeniería
+- bajo costo inicial
+- mantenibilidad
+
+## Experiencia relacionada
+
+- Banco Pichincha: Journey to Cloud, coordinación técnica, prácticas DevOps y automatización.
+- Workmate: buenas prácticas de pipelines, automatización SaaS e infraestructura.
+- OnnetFibra: Assessment DevOps, Release Management y equipo QA.
+""",
+        "sources": [
+            "data/private/knowledge/services/devops.md",
+            "data/private/knowledge/devops_experience.md",
+            "data/private/knowledge/cases/banco_pichincha.md",
+            "data/private/knowledge/cases/workmate.md",
+            "data/private/knowledge/cases/onnetfibra.md"
+        ]
+    }
+
+
 def update_topic_from_query(q):
     domain = detect_domain(q)
 
@@ -306,6 +369,18 @@ def route(q):
 
     if intent == "services" and depth == "normal":
         return controlled_services_response()
+
+    if domain == "DevOps" and any(
+        x in lower
+        for x in [
+            "de qué se trata",
+            "de que se trata",
+            "qué es",
+            "que es",
+            "servicio devops"
+        ]
+    ):
+        return controlled_devops_response()
 
     if domain:
         contextual_query = build_domain_query(
