@@ -12,7 +12,7 @@ def detect_intent(q):
     if lower in ["hola", "buenas", "buenos días", "buenos dias", "buenas tardes", "buenas noches"]:
         return "smalltalk"
 
-    if any(x in lower for x in ["servicio", "servicios", "qué hace", "que hace", "implementa", "ofrece"]):
+    if any(x in lower for x in ["servicio", "servicios", "qué hace", "que hace", "ofrece"]):
         return "services"
 
     if any(x in lower for x in ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
@@ -40,7 +40,13 @@ def detect_depth(q):
             "propuesta",
             "plan",
             "completo",
-            "en profundidad"
+            "en profundidad",
+            "necesito saber",
+            "cómo",
+            "como",
+            "incluye",
+            "entregables",
+            "beneficios"
         ]
     ):
         return "deep"
@@ -54,7 +60,7 @@ def smalltalk_response():
 Hola, Nexera.
 
 Estoy operativo. Puedes consultarme sobre:
-- servicios Nexera
+- Servicios Nexera
 - PMO
 - QA
 - DevOps
@@ -66,205 +72,36 @@ Estoy operativo. Puedes consultarme sobre:
     }
 
 
-def services_response(depth="normal"):
-    if depth == "deep":
-        response = """
-# Servicios Nexera - Detalle
-
-Nexera implementa servicios tecnológicos orientados a gestión, calidad, automatización y mejora continua.
-
-# Líneas principales
-
-## PMO y Value Management Office
-- Gobierno de proyectos.
-- Seguimiento ejecutivo.
-- Priorización de iniciativas.
-- Roadmaps tecnológicos.
-- KPIs y control de avance.
-
-## QA y Calidad de Software
-- QA funcional.
-- Gestión de calidad.
-- Automatización progresiva.
-- Integración QA en procesos DevOps.
-- Métricas de calidad.
-
-## DevOps y CI/CD
-- Jenkins.
-- Azure DevOps.
-- Pipelines.
-- Release Management.
-- Métricas DORA.
-
-## Automatización
-- Reducción de trabajo manual.
-- Quick wins.
-- Escalamiento gradual.
-
-# Enfoque Nexera
-- Implementación gradual.
-- Bajo costo inicial.
-- Foco en valor de negocio.
-- Evitar sobreingeniería.
-- Mantenibilidad.
-"""
-    else:
-        response = """
+def controlled_services_response():
+    return {
+        "response": """
 # Servicios Nexera
 
-- PMO y Value Management Office
-- QA funcional y calidad de software
-- DevOps y CI/CD
-- Release Management
-- Automatización
-- Gobierno TI
-- Roadmaps tecnológicos
-- Mejora continua
-"""
+Nexera implementa servicios tecnológicos orientados a gestión, calidad, automatización e IA aplicada.
 
-    return {
-        "response": response,
-        "sources": [
-            "data/private/knowledge/pmo_methodology.md",
-            "data/private/knowledge/devops_experience.md",
-            "data/private/knowledge/qa_experience.md"
-        ]
-    }
-
-
-def tools_response(depth="normal"):
-    if depth == "deep":
-        response = """
-# Stack DevOps Nexera - Detalle
-
-# CI/CD
-- Jenkins: automatización de pipelines.
-- Azure DevOps Pipelines: gestión integrada de repositorios, builds y releases.
-- GitHub Actions: alternativa liviana para automatización.
-
-# Calidad
-- Sonarqube: análisis de calidad de código.
-- QA integrado DevOps: validación continua.
-- Automatización funcional: pruebas repetibles y trazables.
-
-# Repositorios
-- Git.
-- Azure Repos.
-- GitHub.
-
-# Release Management
-- Control de versiones.
-- Gestión de cambios.
-- Trazabilidad de despliegues.
-- Paso controlado a producción.
-
-# Métricas
-- Lead Time.
-- Deployment Frequency.
-- Change Failure Rate.
-- MTTR.
-
-# Criterio Nexera
-- Partir simple.
-- Automatizar lo crítico.
-- Medir antes de escalar.
-- Evitar sobreingeniería.
-"""
-    else:
-        response = """
-# Stack DevOps Nexera
-
-# CI/CD
-- Jenkins
-- Azure DevOps
-- GitHub Actions
-
-# Calidad
-- Sonarqube
-- QA integrado DevOps
-- Automatización funcional
-
-# Métricas
-- Lead Time
-- Deployment Frequency
-- Change Failure Rate
-- MTTR
-"""
-
-    return {
-        "response": response,
-        "sources": [
-            "data/private/knowledge/devops_experience.md"
-        ]
-    }
-
-
-def experience_response(depth="normal"):
-    if depth == "deep":
-        response = """
-# Experiencia Nexera - Detalle
-
-# Banco Pichincha
-- Journey to Cloud.
-- Coordinación técnica.
-- Prácticas DevOps.
-- Automatización.
-- Gestión de capacidades técnicas.
-
-# OnnetFibra
-- Equipo QA.
+# Líneas de servicio
+- PMO y Value Management Office.
+- QA funcional y calidad de software.
+- DevOps y CI/CD.
 - Release Management.
-- Assessment DevOps.
-- Evaluación de procesos.
-- Mejora continua.
+- Automatización de procesos.
+- Gobierno TI y seguimiento ejecutivo.
+- Roadmaps tecnológicos.
+- Agentes IA, RAG y automatización con LLMs.
 
-# Workmate
-- Automatización SaaS.
-- Buenas prácticas en pipelines.
-- Infraestructura.
-- Mejora de prácticas técnicas.
-
-# Capacidades transversales
-- PMO.
-- QA.
-- DevOps.
-- Gobierno TI.
-- Automatización.
-- Release Management.
-- Mejora continua.
-
-# Enfoque aplicado
-- Implementación real.
+# Enfoque
+- Implementación gradual.
 - Quick wins.
 - Bajo costo inicial.
-- Escalamiento gradual.
-"""
-    else:
-        response = """
-# Experiencia Nexera
-
-# Banco Pichincha
-- Journey to Cloud
-- Coordinación técnica
-- DevOps
-- Automatización
-
-# OnnetFibra
-- Equipo QA
-- Release Management
-- Assessment DevOps
-
-# Workmate
-- Automatización SaaS
-- Buenas prácticas pipelines
-- Infraestructura
-"""
-
-    return {
-        "response": response,
+- Escalabilidad.
+- Evitar sobreingeniería.
+- Foco en valor de negocio.
+""",
         "sources": [
-            "data/private/knowledge/devops_experience.md",
-            "data/private/profile/francisco_profile.md"
+            "data/private/knowledge/services.md",
+            "data/private/knowledge/pmo_methodology.md",
+            "data/private/knowledge/qa_experience.md",
+            "data/private/knowledge/devops_experience.md"
         ]
     }
 
@@ -290,14 +127,60 @@ def route(q):
     if "devops" in lower:
         update("topic", "DevOps")
 
-    if intent == "services":
-        return services_response(depth)
+    # HÍBRIDO:
+    # Catálogo general de servicios → respuesta controlada
+    if intent == "services" and depth == "normal":
+        return controlled_services_response()
 
+    # Detalle de servicios → RAG + agente
+    if intent == "services" and depth == "deep":
+        contextual_query = f"""
+Tipo consulta:
+Detalle de servicios Nexera
+
+Pregunta:
+{q}
+
+Reglas:
+- Usar base documental.
+- Reinterpretar información.
+- No inventar servicios.
+- Explicar beneficios, entregables, metodología y casos de uso.
+"""
+        return strategist(contextual_query)
+
+    # Herramientas → RAG técnico
     if intent == "tools":
-        return tools_response(depth)
+        contextual_query = f"""
+Tipo consulta:
+Herramientas y stack tecnológico
 
+Pregunta:
+{q}
+
+Reglas:
+- Usar base documental.
+- No inventar herramientas.
+- Explicar para qué sirve cada herramienta.
+"""
+        return technical(contextual_query)
+
+    # Experiencia → RAG estricto
     if intent == "experience":
-        return experience_response(depth)
+        contextual_query = f"""
+Tipo consulta:
+Experiencia Nexera
+
+Pregunta:
+{q}
+
+Reglas:
+- No inventar clientes.
+- No inventar proyectos.
+- Usar solo experiencia documentada.
+- Si falta información, decirlo explícitamente.
+"""
+        return strategist(contextual_query)
 
     contextual_query = f"""
 Nivel de profundidad:

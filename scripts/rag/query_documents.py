@@ -1,4 +1,7 @@
-from agents.shared.rag_service import search_context
+from agents.shared.rag_service import (
+    vectorstore,
+    boost_by_topic
+)
 
 
 query=input(
@@ -6,10 +9,28 @@ query=input(
 )
 
 
-result=search_context(
+if not query.strip():
+
+    print(
+        "Debes ingresar una pregunta."
+    )
+
+    raise SystemExit
+
+
+docs=vectorstore.similarity_search(
     query,
-    k=8
+    k=12
 )
+
+
+docs=boost_by_topic(
+    docs,
+    query
+)
+
+
+docs=docs[:8]
 
 
 print(
@@ -17,39 +38,26 @@ print(
 )
 
 
-contexts=result[
-    "context"
-].split(
-    "\n\n"
-)
-
-
-sources=result[
-    "sources"
-]
-
-
-for i,source in enumerate(sources):
+for i,doc in enumerate(
+    docs,
+    start=1
+):
 
     print(
-        f"--- Resultado {i+1} ---"
+        f"--- Resultado {i} ---"
     )
 
     print(
-        f"Fuente: {source}"
+        "Fuente:",
+        doc.metadata.get(
+            "source",
+            "desconocido"
+        )
     )
 
-    try:
-
-        print(
-            contexts[i][:1200]
-        )
-
-    except:
-
-        print(
-            "[sin contenido]"
-        )
+    print(
+        doc.page_content[:1200]
+    )
 
     print()
 

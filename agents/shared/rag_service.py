@@ -35,6 +35,53 @@ def boost_by_topic(
         )
 
 
+        # Servicios específicos
+        if "qa" in lower:
+
+            if "services/qa.md" in source:
+                score += 800
+
+            if "qa_experience.md" in source:
+                score += 300
+
+
+        if "devops" in lower:
+
+            if "services/devops.md" in source:
+                score += 800
+
+            if "devops_experience.md" in source:
+                score += 300
+
+
+        if "pmo" in lower:
+
+            if "services/pmo.md" in source:
+                score += 800
+
+            if "pmo_methodology.md" in source:
+                score += 300
+
+
+        if "release" in lower:
+
+            if "services/release_management.md" in source:
+                score += 800
+
+
+        if (
+            "ia" in lower
+            or
+            "agente" in lower
+            or
+            "agentes" in lower
+        ):
+
+            if "services/ai_agents.md" in source:
+                score += 800
+
+
+        # Catálogo general
         if any(
             x in lower
             for x in [
@@ -45,31 +92,10 @@ def boost_by_topic(
         ):
 
             if "services.md" in source:
-
                 score += 500
 
 
-        if "pmo" in lower:
-
-            if "pmo_methodology.md" in source:
-
-                score += 200
-
-
-        if "qa" in lower:
-
-            if "qa_experience.md" in source:
-
-                score += 200
-
-
-        if "devops" in lower:
-
-            if "devops_experience.md" in source:
-
-                score += 200
-
-
+        # Herramientas
         if any(
             x in lower
             for x in [
@@ -83,8 +109,10 @@ def boost_by_topic(
             ]
         ):
 
-            if "devops_experience.md" in source:
+            if "services/devops.md" in source:
+                score += 500
 
+            if "devops_experience.md" in source:
                 score += 300
 
 
@@ -111,7 +139,7 @@ def boost_by_topic(
 
 def search_context(
     query,
-    k=8
+    k=12
 ):
 
     docs = vectorstore.similarity_search(
@@ -126,7 +154,7 @@ def search_context(
     )
 
 
-    docs = docs[:5]
+    docs = docs[:6]
 
 
     context = []

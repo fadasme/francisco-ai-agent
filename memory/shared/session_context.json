@@ -1,7 +1,7 @@
 {
   "identity": "Nexera",
-  "topic": "PMO",
+  "topic": "QA",
   "industry": "",
-  "intent": "implementation",
-  "depth": "normal"
+  "intent": "services",
+  "depth": "deep"
 }
