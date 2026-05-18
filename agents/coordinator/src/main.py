@@ -1,5 +1,6 @@
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
+from agents.director.src.main import handle as director
 
 from agents.shared.session_memory import (
     update,
@@ -11,78 +12,85 @@ from agents.shared.session_memory import (
 def print_result(result):
 
     print("\nAgente:\n")
-    print(result["response"])
+
+    print(
+        result["response"]
+    )
 
     print("\nFuentes:")
 
     for source in result["sources"]:
-        print("-", source)
+        print("-",source)
 
     print()
 
 
 while True:
 
-    q = input("Tú: ")
+    q=input("Tú: ")
 
-    if q.lower() == "salir":
+
+    if q.lower()=="salir":
         break
 
-    if q.lower() == "/memory":
-        print("\nMemoria:")
+
+    if q.lower()=="/memory":
+
         print(load())
+
         continue
 
-    if q.lower() == "/clear":
+
+    if q.lower()=="/clear":
+
         save({})
-        print("\nMemoria limpiada\n")
+
+        print(
+            "Memoria limpiada"
+        )
+
         continue
 
-    lower = q.lower()
 
-    technical_keywords = [
-        "devops",
-        "qa",
-        "pipeline",
-        "release",
-        "ci/cd",
-        "arquitectura",
-        "automatización",
-        "automatizacion",
-        "sonarqube",
-        "jenkins",
-        "dora"
-    ]
+    lower=q.lower()
 
-    is_technical = any(
+
+    if "pmo" in lower:
+
+        update(
+            "topic",
+            "PMO clínica"
+        )
+
+
+    if (
+        "qa" in lower
+        and
+        "pmo" in lower
+    ):
+
+        result=director(q)
+
+
+    elif any(
         x in lower
-        for x in technical_keywords
-    )
+        for x in [
+            "qa",
+            "devops",
+            "pipeline",
+            "release",
+            "arquitectura"
+        ]
+    ):
 
-    if "pmo" in lower or "clinica" in lower or "clínica" in lower:
-        update("topic", "PMO clínica")
+        result=technical(q)
 
-    memory = load()
-
-    if is_technical:
-        memory = {
-            "topic": "QA DevOps"
-        }
-
-    contextual_query = f"""
-Contexto sesión:
-
-{memory}
-
-Pregunta:
-
-{q}
-"""
-
-    if is_technical:
-        result = technical(contextual_query)
     else:
-        result = strategist(contextual_query)
 
-    print_result(result)
+        result=strategist(q)
+
+
+    print_result(
+        result
+    )
 
