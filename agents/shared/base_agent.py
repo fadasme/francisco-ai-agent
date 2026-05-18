@@ -6,37 +6,65 @@ from agents.shared.rag_service import search_context
 
 class BaseAgent:
 
-    def __init__(self, role):
+    def __init__(
+        self,
+        role
+    ):
 
         self.role = role
 
         self.llm = ChatOllama(
             model="qwen2.5:7b",
-            temperature=0.4
+            temperature=0.3
         )
 
 
-    def build_rag_query(self, query):
+    def build_rag_query(
+        self,
+        query
+    ):
 
         lower = query.lower()
 
-        if "qa" in lower or "devops" in lower:
+
+        if "qa" in lower:
+
             return f"""
 {query}
 
 Priorizar documentos relacionados con:
-QA, calidad de software, automatización, DevOps, CI/CD, Release Management, DORA Metrics.
+QA, calidad de software, testing, automatización QA, integración QA DevOps, entregables QA, recursos QA.
 """
+
+
+        if "devops" in lower:
+
+            return f"""
+{query}
+
+Priorizar documentos relacionados con:
+DevOps, CI/CD, Jenkins, Sonarqube, Azure DevOps, DORA Metrics, casos DevOps, Banco Pichincha, OnnetFibra, Workmate.
+"""
+
 
         if "pmo" in lower:
+
             return f"""
 {query}
 
 Priorizar documentos relacionados con:
-PMO, Value Management Office, roadmap, gobierno, proyectos activos.
+PMO, Value Management Office, roadmap, gobierno, proyectos activos, KPIs.
 """
 
-        if "servicio" in lower or "servicios" in lower or "nexera" in lower:
+
+        if (
+            "servicio" in lower
+            or
+            "servicios" in lower
+            or
+            "nexera" in lower
+        ):
+
             return f"""
 {query}
 
@@ -44,10 +72,15 @@ Priorizar documentos relacionados con:
 Servicios Nexera, PMO, QA, DevOps, automatización, IA, Release Management.
 """
 
+
         return query
 
 
-    def run(self, query):
+
+    def run(
+        self,
+        query
+    ):
 
         rag_query = self.build_rag_query(
             query
@@ -68,37 +101,46 @@ CONTEXTO RECUPERADO:
 
 {rag["context"]}
 
-PREGUNTA DEL USUARIO:
+CONSULTA DEL USUARIO:
 
 {query}
 
-REGLAS OBLIGATORIAS:
+REGLAS GLOBALES OBLIGATORIAS:
 
 - Usa el contexto recuperado como base de conocimiento.
+- Usa SOLO información disponible en el contexto.
+- No inventes clientes.
+- No inventes proyectos.
+- No inventes resultados.
+- No inventes herramientas.
+- No inventes metodologías.
+- Si el contexto no tiene información suficiente, responde:
+  "No tengo información suficiente documentada en la base Nexera."
 - No copies texto literal de los documentos.
-- No repitas listas exactamente iguales a las del contexto.
-- Reinterpreta, resume y reorganiza la información.
+- Reinterpreta, resume y organiza la información.
 - Responde como consultor senior.
 - Mantén tono ejecutivo, técnico y entendible.
 - Prioriza implementación real, quick wins, riesgos y próximos pasos.
-- Si falta información, dilo explícitamente.
-- No inventes experiencia, clientes ni herramientas que no estén en la base.
 - Evita respuestas académicas o genéricas.
 - Evita parecer un buscador documental.
-- Responde en español.
+- Responde siempre en español.
 
-FORMATO SUGERIDO:
+REGLA CRÍTICA DE FORMATO:
 
-# Respuesta
-Explicación clara y ejecutiva.
+- No impongas secciones fijas desde este archivo.
+- No fuerces siempre:
+  # Respuesta
+  # Puntos clave
+  # Recomendación
+- Usa el formato solicitado por el ROL DEL AGENTE.
+- Si el rol define formato para experiencia, usa ese formato.
+- Si el rol define formato para implementación, usa ese formato.
+- Si el rol define formato para servicios, usa ese formato.
+- Si el rol no define formato específico, usa una estructura ejecutiva breve y natural.
 
-# Puntos clave
-Lista breve con los elementos más relevantes.
+INSTRUCCIÓN FINAL:
 
-# Recomendación
-Qué haría Nexera o cómo lo abordaría.
-
-Genera una respuesta propia:
+Genera una respuesta propia, basada en el contexto y respetando el formato del rol.
 """
 
         response = self.llm.invoke(
