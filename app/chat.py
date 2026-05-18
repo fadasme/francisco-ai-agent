@@ -3,16 +3,20 @@ import streamlit as st
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
 from agents.director.src.main import handle as director
-from agents.shared.session_memory import load
+
+from agents.shared.session_memory import (
+    load,
+    update
+)
 
 
 st.set_page_config(
-    page_title="Francisco AI",
+    page_title="Nexera AI",
     layout="wide"
 )
 
 st.title(
-    "Francisco AI Agent"
+    "Nexera AI"
 )
 
 
@@ -27,21 +31,51 @@ st.sidebar.json(
 )
 
 
-
 if "history" not in st.session_state:
 
-    st.session_state.history=[]
+    st.session_state.history = []
 
 
-question=st.chat_input(
+question = st.chat_input(
     "Escribe una consulta..."
 )
 
 
 if question:
 
-    lower=question.lower()
+    lower = question.lower()
 
+    if "pmo" in lower:
+
+        update(
+            "topic",
+            "PMO"
+        )
+
+    if (
+        "clinica" in lower
+        or
+        "clínica" in lower
+    ):
+
+        update(
+            "industry",
+            "salud"
+        )
+
+    if "qa" in lower:
+
+        update(
+            "topic",
+            "QA"
+        )
+
+    if "devops" in lower:
+
+        update(
+            "topic",
+            "DevOps"
+        )
 
     if (
         "qa" in lower
@@ -49,10 +83,9 @@ if question:
         "pmo" in lower
     ):
 
-        result=director(
+        result = director(
             question
         )
-
 
     elif any(
         x in lower
@@ -61,21 +94,20 @@ if question:
             "devops",
             "pipeline",
             "release",
+            "ci/cd",
             "arquitectura"
         ]
     ):
 
-        result=technical(
+        result = technical(
             question
         )
-
 
     else:
 
-        result=strategist(
+        result = strategist(
             question
         )
-
 
     st.session_state.history.append(
         (
@@ -85,14 +117,13 @@ if question:
     )
 
 
-for q,r in st.session_state.history:
+for q, r in st.session_state.history:
 
     with st.chat_message(
         "user"
     ):
 
         st.write(q)
-
 
     with st.chat_message(
         "assistant"
