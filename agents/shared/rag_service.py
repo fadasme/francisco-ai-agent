@@ -1,19 +1,75 @@
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 
-
 DB_PATH = "memory/vectorstore/chroma"
-
 
 embeddings = OllamaEmbeddings(
     model="nomic-embed-text"
 )
 
-
 vectorstore = Chroma(
     persist_directory=DB_PATH,
     embedding_function=embeddings
 )
+
+
+def allowed_sources(query):
+
+    lower = query.lower()
+
+    if "devops" in lower:
+
+        return [
+
+            "cases/banco_pichincha.md",
+            "cases/onnetfibra.md",
+            "cases/workmate.md",
+            "devops_experience.md",
+            "services/devops.md"
+
+        ]
+
+
+    if "qa" in lower:
+
+        return [
+
+            "services/qa.md",
+            "qa_experience.md",
+            "cases/onnetfibra.md"
+
+        ]
+
+
+    if "pmo" in lower:
+
+        return [
+
+            "services/pmo.md",
+            "pmo_methodology.md"
+
+        ]
+
+
+    if any(
+        x in lower
+        for x in [
+            "ia",
+            "agente",
+            "ollama",
+            "openclaw"
+        ]
+    ):
+
+        return [
+
+            "services/ai_agents.md"
+
+        ]
+
+
+    return []
+
 
 
 def boost_by_topic(
@@ -23,97 +79,65 @@ def boost_by_topic(
 
     lower = query.lower()
 
-    boosted = []
+    asking_experience = any(
+        x in lower
+        for x in [
+            "experiencia",
+            "casos",
+            "clientes",
+            "proyectos"
+        ]
+    )
+
+    allowed = allowed_sources(
+        query
+    )
+
+    boosted=[]
 
     for doc in docs:
 
-        score = 0
-
-        source = doc.metadata.get(
+        source=doc.metadata.get(
             "source",
             ""
         )
 
+        if allowed:
 
-        # Servicios específicos
-        if "qa" in lower:
+            if not any(
+                x in source
+                for x in allowed
+            ):
 
-            if "services/qa.md" in source:
-                score += 800
-
-            if "qa_experience.md" in source:
-                score += 300
-
-
-        if "devops" in lower:
-
-            if "services/devops.md" in source:
-                score += 800
-
-            if "devops_experience.md" in source:
-                score += 300
+                continue
 
 
-        if "pmo" in lower:
-
-            if "services/pmo.md" in source:
-                score += 800
-
-            if "pmo_methodology.md" in source:
-                score += 300
+        score=0
 
 
-        if "release" in lower:
+        if asking_experience:
 
-            if "services/release_management.md" in source:
-                score += 800
+            if "cases/" in source:
+                score += 1500
 
+            if "_experience.md" in source:
+                score += 1000
 
-        if (
-            "ia" in lower
-            or
-            "agente" in lower
-            or
-            "agentes" in lower
-        ):
-
-            if "services/ai_agents.md" in source:
-                score += 800
+            if "services/" in source:
+                score += 200
 
 
-        # Catálogo general
         if any(
             x in lower
             for x in [
                 "servicio",
                 "servicios",
-                "nexera"
+                "ofrece"
             ]
         ):
 
-            if "services.md" in source:
-                score += 500
-
-
-        # Herramientas
-        if any(
-            x in lower
-            for x in [
-                "herramienta",
-                "herramientas",
-                "stack",
-                "ci/cd",
-                "jenkins",
-                "sonarqube",
-                "azure devops"
-            ]
-        ):
-
-            if "services/devops.md" in source:
-                score += 500
-
-            if "devops_experience.md" in source:
-                score += 300
+            if "services/" in source:
+                score += 1500
 
 
         boosted.append(
@@ -125,41 +149,61 @@ def boost_by_topic(
 
 
     boosted.sort(
-        key=lambda x: x[0],
+        key=lambda x:x[0],
         reverse=True
     )
 
-
     return [
-        doc
-        for score, doc in boosted
+        d
+        for _,d in boosted
     ]
 
 
 
 def search_context(
     query,
-    k=12
+    k=20
 ):
 
-    docs = vectorstore.similarity_search(
+    docs=vectorstore.similarity_search(
         query,
         k=k
     )
 
-
-    docs = boost_by_topic(
+    docs=boost_by_topic(
         docs,
         query
     )
 
 
-    docs = docs[:6]
+    unique=[]
+
+    seen=set()
+
+    for doc in docs:
+
+        source=doc.metadata.get(
+            "source",
+            ""
+        )
+
+        if source not in seen:
+
+            unique.append(
+                doc
+            )
+
+            seen.add(
+                source
+            )
 
 
-    context = []
+    docs=unique[:8]
 
-    sources = []
+
+    context=[]
+
+    sources=[]
 
 
     for doc in docs:
@@ -168,22 +212,20 @@ def search_context(
             doc.page_content
         )
 
-        source = doc.metadata.get(
-            "source",
-            "desconocido"
-        )
-
         sources.append(
-            source
+            doc.metadata.get(
+                "source",
+                "desconocido"
+            )
         )
 
 
     return {
-        "context": "\n\n".join(context),
-        "sources": list(
-            dict.fromkeys(
-                sources
-            )
-        )
+
+        "context":"\n\n".join(
+            context
+        ),
+
+        "sources":sources
     }
 
