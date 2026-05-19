@@ -11,17 +11,16 @@ def detect_domain(q):
 
     if "devops" in lower:
         return "DevOps"
-    if "qa" in lower:
+    if "qa" in lower or "calidad" in lower or "testing" in lower:
         return "QA"
-    if "pmo" in lower:
+    if "pmo" in lower or "value management" in lower or "vmo" in lower:
         return "PMO"
-    if "release" in lower:
+    if "release" in lower or "liberacion" in lower or "liberación" in lower:
         return "Release Management"
     if "assessment" in lower:
         return "Assessment"
     if any(x in lower for x in ["ia", "ai", "agente", "agentes", "ollama", "openclaw", "llm", "rag"]):
         return "IA y Agentes"
-
     return ""
 
 
@@ -53,10 +52,8 @@ def detect_intent(q):
 
 def detect_depth(q):
     lower = q.lower()
-
     if any(x in lower for x in ["detalle", "detallado", "explicame", "explícame", "completo", "roadmap", "plan", "paso a paso", "necesito saber", "de que se trata", "de qué se trata", "qué incluye", "que incluye"]):
         return "deep"
-
     return "normal"
 
 
@@ -118,6 +115,7 @@ Hola Nexera.
 Estoy operativo.
 
 Puedes preguntarme sobre:
+
 - Servicios Nexera
 - PMO
 - QA
@@ -235,9 +233,15 @@ El foco no es solo instalar herramientas. El objetivo es mejorar la forma en que
     }
 
 
-def controlled_nexera_ai_diagram_response():
+def diagram_response(body, sources=None):
     return {
-        "response": """
+        "response": body,
+        "sources": sources or []
+    }
+
+
+def controlled_nexera_ai_diagram_response():
+    return diagram_response("""
 # Diagrama
 
 ```mermaid
@@ -271,9 +275,211 @@ flowchart TD
 
     O --> UI
 ```
-""",
-        "sources": []
-    }
+""")
+
+
+def controlled_qa_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    R[Requerimientos] --> A[Análisis QA]
+    A --> E[Estrategia de Pruebas]
+
+    E --> F[Pruebas Funcionales]
+    E --> N[Pruebas No Funcionales]
+    E --> AU[Automatización QA]
+
+    F --> CP[Casos de Prueba]
+    CP --> EM[Ejecución Manual]
+
+    AU --> AUTO[Scripts Automatizados]
+    AUTO --> TOOLS[Selenium / Playwright]
+
+    TOOLS --> CI[Pipeline CI/CD]
+    CI --> SQ[Sonarqube]
+    CI --> REP[Reportes QA]
+
+    EM --> DEF[Gestión de Defectos]
+    REP --> DASH[Dashboard de Calidad]
+    DEF --> DASH
+
+    DASH --> GONOGO[Go / No Go]
+    GONOGO --> REL[Release]
+```
+""", ["data/private/knowledge/services/qa.md", "data/private/knowledge/qa_experience.md"])
+
+
+def controlled_devops_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    DEV[Desarrollo] --> GIT[Repositorio Git]
+    GIT --> CI[Pipeline CI/CD]
+
+    CI --> BUILD[Build]
+    BUILD --> TEST[Pruebas Automatizadas]
+    TEST --> SQ[Sonarqube]
+
+    SQ --> ART[Artefacto / Paquete]
+    ART --> DEPLOY[Despliegue]
+
+    DEPLOY --> QA[Ambiente QA]
+    DEPLOY --> UAT[Ambiente UAT]
+    DEPLOY --> PROD[Producción]
+
+    PROD --> OBS[Observabilidad]
+    OBS --> MET[DORA Metrics]
+
+    MET --> LT[Lead Time]
+    MET --> DF[Deployment Frequency]
+    MET --> CFR[Change Failure Rate]
+    MET --> MTTR[MTTR]
+
+    OBS --> IMP[Mejora Continua]
+    IMP --> DEV
+```
+""", ["data/private/knowledge/services/devops.md", "data/private/knowledge/devops_experience.md"])
+
+
+def controlled_pmo_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    INI[Iniciativas / Proyectos] --> LEV[Levantamiento]
+    LEV --> DIAG[Diagnóstico]
+    DIAG --> PRI[Priorización]
+
+    PRI --> GOV[Modelo de Gobierno]
+    GOV --> RACI[Matriz RACI]
+    GOV --> COM[Comités y Seguimiento]
+
+    PRI --> ROAD[Roadmap]
+    ROAD --> KPI[KPIs]
+    KPI --> DASH[Dashboard Ejecutivo]
+
+    DASH --> DEC[Toma de Decisiones]
+    DEC --> VAL[Gestión de Valor]
+    VAL --> MEJ[Mejora Continua]
+
+    MEJ --> INI
+```
+""", ["data/private/knowledge/services/pmo.md", "data/private/knowledge/pmo_methodology.md"])
+
+
+def controlled_release_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    CAM[Solicitud de Cambio] --> EVAL[Evaluación]
+    EVAL --> PLAN[Planificación Release]
+
+    PLAN --> CAL[Calendario de Releases]
+    CAL --> COOR[Coordinación Equipos]
+
+    COOR --> PRE[Preparación Despliegue]
+    PRE --> VAL[Validaciones QA / Negocio]
+    VAL --> GONOGO[Go / No Go]
+
+    GONOGO --> DEP[Despliegue]
+    DEP --> MON[Monitoreo Post Release]
+    MON --> INC[Gestión Incidentes]
+
+    INC --> RETRO[Lecciones Aprendidas]
+    RETRO --> CAL
+```
+""", ["data/private/knowledge/services/release_management.md"])
+
+
+def controlled_ai_agents_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    U[Usuario] --> UI[Interfaz Web / Terminal]
+    UI --> C[Coordinator Agent]
+
+    C --> INT[Detección de Intención]
+    INT --> STR[Strategist Agent]
+    INT --> TEC[Technical Agent]
+    INT --> DIR[Director Agent]
+
+    STR --> RAG[RAG Service]
+    TEC --> RAG
+    DIR --> RAG
+
+    RAG --> CH[(Chroma Vector DB)]
+    CH --> DOCS[Documentos / Knowledge Base]
+
+    DOCS --> SERV[Servicios]
+    DOCS --> CASES[Casos]
+    DOCS --> EXP[Experiencia]
+    DOCS --> PROP[Propuestas]
+
+    C --> MEM[Session Memory]
+    C --> HEALTH[Health Check]
+
+    STR --> RESP[Respuesta]
+    TEC --> RESP
+    DIR --> RESP
+
+    RESP --> UI
+```
+""", ["data/private/knowledge/services/ai_agents.md"])
+
+
+def controlled_general_services_diagram_response():
+    return diagram_response("""
+# Diagrama
+
+```mermaid
+flowchart TD
+
+    NX[Nexera] --> PMO[PMO / Value Management Office]
+    NX --> QA[QA y Calidad]
+    NX --> DEV[DevOps y CI/CD]
+    NX --> REL[Release Management]
+    NX --> IA[IA y Agentes]
+    NX --> AUTO[Automatización]
+
+    PMO --> PMO1[Gobierno]
+    PMO --> PMO2[Roadmaps]
+    PMO --> PMO3[KPIs]
+
+    QA --> QA1[Testing Funcional]
+    QA --> QA2[Testing No Funcional]
+    QA --> QA3[Automatización QA]
+
+    DEV --> DEV1[Assessment DevOps]
+    DEV --> DEV2[CI/CD]
+    DEV --> DEV3[Observabilidad]
+
+    REL --> REL1[Calendario Releases]
+    REL --> REL2[Go / No Go]
+    REL --> REL3[Post Release]
+
+    IA --> IA1[RAG]
+    IA --> IA2[Agentes]
+    IA --> IA3[Ollama / OpenClaw]
+
+    AUTO --> A1[Quick Wins]
+    AUTO --> A2[Procesos]
+    AUTO --> A3[Mejora Continua]
+```
+""", ["data/private/knowledge/services.md"])
 
 
 def update_topic_from_query(q):
@@ -356,9 +562,19 @@ def route(q):
         return smalltalk_response()
 
     if intent == "diagram":
+        if domain == "QA":
+            return controlled_qa_diagram_response()
+        if domain == "DevOps":
+            return controlled_devops_diagram_response()
+        if domain == "PMO":
+            return controlled_pmo_diagram_response()
+        if domain == "Release Management":
+            return controlled_release_diagram_response()
+        if domain == "IA y Agentes":
+            return controlled_ai_agents_diagram_response()
         if "nexera" in lower and any(x in lower for x in ["ai", "ia", "agente", "agentes", "arquitectura"]):
             return controlled_nexera_ai_diagram_response()
-        return technical(build_diagram_query(q))
+        return controlled_general_services_diagram_response()
 
     if intent == "test_case":
         return technical(build_test_case_query(q))
@@ -377,13 +593,10 @@ def route(q):
 
     if intent == "services":
         return strategist(q)
-
     if intent == "tools":
         return technical(q)
-
     if intent == "experience":
         return strategist(q)
-
     if "qa" in lower and "pmo" in lower:
         return director(q)
 
