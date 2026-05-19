@@ -1,14 +1,20 @@
+from pathlib import Path
+
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
 from agents.director.src.main import handle as director
-
 from agents.shared.session_memory import update, load, save
 from agents.shared.health import check
+
+UPLOAD_DIR = Path("data/private/knowledge/uploads")
+
+
+def has_any(text, items):
+    return any(x in text for x in items)
 
 
 def detect_domain(q):
     lower = q.lower()
-
     if "devops" in lower:
         return "DevOps"
     if "qa" in lower or "calidad" in lower or "testing" in lower:
@@ -19,7 +25,7 @@ def detect_domain(q):
         return "Release Management"
     if "assessment" in lower:
         return "Assessment"
-    if any(x in lower for x in ["ia", "ai", "agente", "agentes", "ollama", "openclaw", "llm", "rag"]):
+    if has_any(lower, ["ia", "ai", "agente", "agentes", "ollama", "openclaw", "llm", "rag"]):
         return "IA y Agentes"
     return ""
 
@@ -30,19 +36,33 @@ def detect_intent(q):
     if lower in ["hola", "buenas", "buenos días", "buenos dias", "buenas tardes", "buenas noches"]:
         return "smalltalk"
 
-    if any(x in lower for x in ["diagrama", "diagrama mermaid", "arquitectura", "flujo", "roadmap visual", "dibuja", "grafico", "gráfico", "haz un esquema", "esquema visual", "mapa visual"]):
+    if has_any(lower, [
+        "resume el documento", "resumir documento", "qué contiene el documento",
+        "que contiene el documento", "analiza documento", "analizar documento",
+        "documento cargado", "documento subido", "último documento", "ultimo documento"
+    ]):
+        return "document_query"
+
+    if has_any(lower, [
+        "diagrama", "diagrama mermaid", "arquitectura", "flujo", "roadmap visual",
+        "dibuja", "grafico", "gráfico", "haz un esquema", "esquema visual", "mapa visual"
+    ]):
         return "diagram"
 
-    if any(x in lower for x in ["caso de prueba", "casos de prueba", "prueba funcional", "pruebas funcionales", "prueba unitaria", "pruebas unitarias", "test case", "unit test", "caso unitario", "criterios de aceptación", "criterios de aceptacion"]):
+    if has_any(lower, [
+        "caso de prueba", "casos de prueba", "prueba funcional", "pruebas funcionales",
+        "prueba unitaria", "pruebas unitarias", "test case", "unit test",
+        "caso unitario", "criterios de aceptación", "criterios de aceptacion"
+    ]):
         return "test_case"
 
-    if any(x in lower for x in ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
+    if has_any(lower, ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
         return "tools"
 
-    if any(x in lower for x in ["experiencia", "casos", "clientes", "proyectos"]):
+    if has_any(lower, ["experiencia", "casos", "clientes", "proyectos"]):
         return "experience"
 
-    if any(x in lower for x in ["servicio", "servicios", "ofrece", "implementa"]):
+    if has_any(lower, ["servicio", "servicios", "ofrece", "implementa"]):
         if detect_domain(q):
             return "implementation"
         return "services"
@@ -52,27 +72,27 @@ def detect_intent(q):
 
 def detect_depth(q):
     lower = q.lower()
-    if any(x in lower for x in ["detalle", "detallado", "explicame", "explícame", "completo", "roadmap", "plan", "paso a paso", "necesito saber", "de que se trata", "de qué se trata", "qué incluye", "que incluye"]):
+    if has_any(lower, [
+        "detalle", "detallado", "explicame", "explícame", "completo", "roadmap",
+        "plan", "paso a paso", "necesito saber", "de que se trata",
+        "de qué se trata", "qué incluye", "que incluye"
+    ]):
         return "deep"
     return "normal"
 
 
 def needs_clarification(q):
     lower = q.lower().strip()
-    domain = detect_domain(q)
     intent = detect_intent(q)
 
-    if domain:
+    if detect_domain(q):
+        return False
+    if intent in ["diagram", "test_case", "services", "smalltalk", "document_query"]:
+        return False
+    if load().get("topic", ""):
         return False
 
-    if intent in ["diagram", "test_case", "services", "smalltalk"]:
-        return False
-
-    memory = load()
-    if memory.get("topic", ""):
-        return False
-
-    ambiguous_patterns = [
+    ambiguous = [
         "cuánto recurso", "cuanto recurso", "cuantos recursos", "cuántos recursos",
         "que recursos", "qué recursos", "cuanto demora", "cuánto demora",
         "cuanto tarda", "cuánto tarda", "cuanto tiempo", "cuánto tiempo",
@@ -82,9 +102,8 @@ def needs_clarification(q):
         "cuanto equipo", "cuánto equipo"
     ]
 
-    for pattern in ambiguous_patterns:
-        if pattern in lower:
-            return True
+    if has_any(lower, ambiguous):
+        return True
 
     return len(lower.split()) <= 4
 
@@ -114,18 +133,7 @@ Hola Nexera.
 
 Estoy operativo.
 
-Puedes preguntarme sobre:
-
-- Servicios Nexera
-- PMO
-- QA
-- DevOps
-- Release Management
-- herramientas
-- experiencias
-- implementaciones
-- diagramas Mermaid
-- generación de casos de prueba funcionales o unitarios
+Puedes preguntarme sobre servicios, documentos cargados, diagramas, casos de prueba, PMO, QA, DevOps, Release Management e IA.
 """,
         "sources": []
     }
@@ -150,6 +158,7 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
 - IA y Agentes
 - Generación de casos de prueba funcionales y unitarios
 - Diagramas técnicos y flujos en Mermaid
+- Análisis de documentos cargados
 
 # Enfoque
 
@@ -172,8 +181,6 @@ def controlled_devops_response():
 ## Qué es
 
 Servicio orientado a implementar prácticas DevOps, automatización, CI/CD, Release Management y mejora continua.
-
-El foco no es solo instalar herramientas. El objetivo es mejorar la forma en que los equipos construyen, prueban, liberan y operan software, reduciendo trabajo manual y aumentando trazabilidad.
 
 ## Qué incluye
 
@@ -205,17 +212,7 @@ El foco no es solo instalar herramientas. El objetivo es mejorar la forma en que
 - Mayor trazabilidad
 - Despliegues más controlados
 - Mejor visibilidad del proceso
-- Reducción de riesgos en liberaciones
 - Implementación gradual con quick wins
-
-## Enfoque Nexera
-
-- implementación real
-- automatización gradual
-- foco negocio
-- evitar sobreingeniería
-- bajo costo inicial
-- mantenibilidad
 
 ## Experiencia relacionada
 
@@ -234,10 +231,7 @@ El foco no es solo instalar herramientas. El objetivo es mejorar la forma en que
 
 
 def diagram_response(body, sources=None):
-    return {
-        "response": body,
-        "sources": sources or []
-    }
+    return {"response": body, "sources": sources or []}
 
 
 def controlled_nexera_ai_diagram_response():
@@ -246,33 +240,25 @@ def controlled_nexera_ai_diagram_response():
 
 ```mermaid
 flowchart TD
-
     U[Usuario] --> UI[App Web Streamlit]
     UI --> C[Coordinator Agent]
-
     C --> S[Strategist Agent]
     C --> T[Technical Agent]
     C --> D[Director Agent]
-
     S --> R[RAG Service]
     T --> R
     D --> R
-
     R --> V[(Chroma Vector DB)]
     R --> K[Base de Conocimiento]
-
     K --> KS[Servicios Nexera]
     K --> KC[Casos y Experiencia]
     K --> KP[Propuestas y Cotizaciones]
-    K --> KM[Metodologías]
-
+    K --> KU[Uploads / Documentos Cargados]
     C --> M[Session Memory]
     C --> H[Health Diagnostics]
-
     S --> O[Respuesta Ejecutiva]
     T --> O[Respuesta Técnica]
     D --> O[Respuesta Sintetizada]
-
     O --> UI
 ```
 """)
@@ -284,28 +270,21 @@ def controlled_qa_diagram_response():
 
 ```mermaid
 flowchart TD
-
     R[Requerimientos] --> A[Análisis QA]
     A --> E[Estrategia de Pruebas]
-
     E --> F[Pruebas Funcionales]
     E --> N[Pruebas No Funcionales]
     E --> AU[Automatización QA]
-
     F --> CP[Casos de Prueba]
     CP --> EM[Ejecución Manual]
-
     AU --> AUTO[Scripts Automatizados]
     AUTO --> TOOLS[Selenium / Playwright]
-
     TOOLS --> CI[Pipeline CI/CD]
     CI --> SQ[Sonarqube]
     CI --> REP[Reportes QA]
-
     EM --> DEF[Gestión de Defectos]
     REP --> DASH[Dashboard de Calidad]
     DEF --> DASH
-
     DASH --> GONOGO[Go / No Go]
     GONOGO --> REL[Release]
 ```
@@ -318,29 +297,22 @@ def controlled_devops_diagram_response():
 
 ```mermaid
 flowchart TD
-
     DEV[Desarrollo] --> GIT[Repositorio Git]
     GIT --> CI[Pipeline CI/CD]
-
     CI --> BUILD[Build]
     BUILD --> TEST[Pruebas Automatizadas]
     TEST --> SQ[Sonarqube]
-
     SQ --> ART[Artefacto / Paquete]
     ART --> DEPLOY[Despliegue]
-
     DEPLOY --> QA[Ambiente QA]
     DEPLOY --> UAT[Ambiente UAT]
     DEPLOY --> PROD[Producción]
-
     PROD --> OBS[Observabilidad]
     OBS --> MET[DORA Metrics]
-
     MET --> LT[Lead Time]
     MET --> DF[Deployment Frequency]
     MET --> CFR[Change Failure Rate]
     MET --> MTTR[MTTR]
-
     OBS --> IMP[Mejora Continua]
     IMP --> DEV
 ```
@@ -353,23 +325,18 @@ def controlled_pmo_diagram_response():
 
 ```mermaid
 flowchart TD
-
     INI[Iniciativas / Proyectos] --> LEV[Levantamiento]
     LEV --> DIAG[Diagnóstico]
     DIAG --> PRI[Priorización]
-
     PRI --> GOV[Modelo de Gobierno]
     GOV --> RACI[Matriz RACI]
     GOV --> COM[Comités y Seguimiento]
-
     PRI --> ROAD[Roadmap]
     ROAD --> KPI[KPIs]
     KPI --> DASH[Dashboard Ejecutivo]
-
     DASH --> DEC[Toma de Decisiones]
     DEC --> VAL[Gestión de Valor]
     VAL --> MEJ[Mejora Continua]
-
     MEJ --> INI
 ```
 """, ["data/private/knowledge/services/pmo.md", "data/private/knowledge/pmo_methodology.md"])
@@ -381,21 +348,16 @@ def controlled_release_diagram_response():
 
 ```mermaid
 flowchart TD
-
     CAM[Solicitud de Cambio] --> EVAL[Evaluación]
     EVAL --> PLAN[Planificación Release]
-
     PLAN --> CAL[Calendario de Releases]
     CAL --> COOR[Coordinación Equipos]
-
     COOR --> PRE[Preparación Despliegue]
     PRE --> VAL[Validaciones QA / Negocio]
     VAL --> GONOGO[Go / No Go]
-
     GONOGO --> DEP[Despliegue]
     DEP --> MON[Monitoreo Post Release]
     MON --> INC[Gestión Incidentes]
-
     INC --> RETRO[Lecciones Aprendidas]
     RETRO --> CAL
 ```
@@ -408,34 +370,27 @@ def controlled_ai_agents_diagram_response():
 
 ```mermaid
 flowchart TD
-
     U[Usuario] --> UI[Interfaz Web / Terminal]
     UI --> C[Coordinator Agent]
-
     C --> INT[Detección de Intención]
     INT --> STR[Strategist Agent]
     INT --> TEC[Technical Agent]
     INT --> DIR[Director Agent]
-
     STR --> RAG[RAG Service]
     TEC --> RAG
     DIR --> RAG
-
     RAG --> CH[(Chroma Vector DB)]
     CH --> DOCS[Documentos / Knowledge Base]
-
     DOCS --> SERV[Servicios]
     DOCS --> CASES[Casos]
     DOCS --> EXP[Experiencia]
     DOCS --> PROP[Propuestas]
-
+    DOCS --> UP[Uploads]
     C --> MEM[Session Memory]
     C --> HEALTH[Health Check]
-
     STR --> RESP[Respuesta]
     TEC --> RESP
     DIR --> RESP
-
     RESP --> UI
 ```
 """, ["data/private/knowledge/services/ai_agents.md"])
@@ -447,34 +402,27 @@ def controlled_general_services_diagram_response():
 
 ```mermaid
 flowchart TD
-
     NX[Nexera] --> PMO[PMO / Value Management Office]
     NX --> QA[QA y Calidad]
     NX --> DEV[DevOps y CI/CD]
     NX --> REL[Release Management]
     NX --> IA[IA y Agentes]
     NX --> AUTO[Automatización]
-
     PMO --> PMO1[Gobierno]
     PMO --> PMO2[Roadmaps]
     PMO --> PMO3[KPIs]
-
     QA --> QA1[Testing Funcional]
     QA --> QA2[Testing No Funcional]
     QA --> QA3[Automatización QA]
-
     DEV --> DEV1[Assessment DevOps]
     DEV --> DEV2[CI/CD]
     DEV --> DEV3[Observabilidad]
-
     REL --> REL1[Calendario Releases]
     REL --> REL2[Go / No Go]
     REL --> REL3[Post Release]
-
     IA --> IA1[RAG]
     IA --> IA2[Agentes]
     IA --> IA3[Ollama / OpenClaw]
-
     AUTO --> A1[Quick Wins]
     AUTO --> A2[Procesos]
     AUTO --> A3[Mejora Continua]
@@ -482,8 +430,132 @@ flowchart TD
 """, ["data/private/knowledge/services.md"])
 
 
+def extract_document_name(q):
+    lower = q.lower()
+
+    if not UPLOAD_DIR.exists():
+        return None
+
+    files = sorted(
+        UPLOAD_DIR.glob("*.md"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True
+    )
+
+    for file in files:
+        if file.stem.lower() in lower:
+            return file
+
+    tokens = q.replace("?", " ").replace(",", " ").split()
+
+    for token in tokens:
+        token = token.strip().lower()
+
+        if not token:
+            continue
+
+        for file in files:
+            if token in file.stem.lower():
+                return file
+
+    if has_any(lower, ["último documento", "ultimo documento", "documento cargado", "documento subido"]):
+        if files:
+            return files[0]
+
+    return None
+
+
+def read_document_content(file):
+    try:
+        return file.read_text(encoding="utf8")
+    except Exception:
+        return ""
+
+
+def clean_document_text(text):
+    text = text.replace("# Documento", "")
+    text = text.replace("# Contenido", "")
+    text = text.replace("# Metadata", "\n# Metadata")
+    return text.strip()
+
+
+def simple_document_summary(text):
+    cleaned = clean_document_text(text)
+
+    if not cleaned:
+        return ""
+
+    body = cleaned.split("# Metadata")[0].strip()
+    body = body.replace("\n", " ")
+    words = body.split()
+
+    return " ".join(words[:260])
+
+
+def controlled_document_summary_response(q):
+    file = extract_document_name(q)
+
+    if not file:
+        return {
+            "response": """
+# Documento no encontrado
+
+No encontré un documento cargado que coincida con la consulta.
+
+Puedes revisar los documentos disponibles con:
+
+```bash
+ls data/private/knowledge/uploads
+```
+""",
+            "sources": []
+        }
+
+    text = read_document_content(file)
+    summary = simple_document_summary(text)
+
+    if not summary:
+        return {
+            "response": f"""
+# Documento encontrado
+
+Archivo:
+
+{file}
+
+No tiene contenido suficiente extraído para generar un resumen.
+
+Posibles causas:
+- PDF escaneado
+- extracción de texto vacía
+- requiere OCR
+""",
+            "sources": [str(file)]
+        }
+
+    return {
+        "response": f"""
+# Resumen del documento
+
+## Documento
+
+{file.name}
+
+## Resumen ejecutivo
+
+{summary}
+
+## Observación
+
+Este resumen fue generado directamente desde el archivo cargado en uploads, sin pasar por RAG ni por servicios Nexera.
+""",
+        "sources": [str(file)]
+    }
+
+
 def update_topic_from_query(q):
     domain = detect_domain(q)
+
     if domain:
         update("topic", domain)
 
@@ -527,23 +599,6 @@ Instrucciones:
 """
 
 
-def build_diagram_query(q):
-    return f"""
-Tipo de tarea:
-Generación de diagrama Mermaid
-
-Consulta:
-{q}
-
-Instrucciones:
-- Generar código Mermaid.
-- Usar flowchart TD salvo que el usuario pida otro tipo.
-- Usar subgraph cuando ayude a ordenar.
-- Usar nombres claros y ejecutivos.
-- No agregar explicación fuera del diagrama salvo que el usuario lo pida.
-"""
-
-
 def route(q):
     if needs_clarification(q):
         return clarification_response()
@@ -561,6 +616,9 @@ def route(q):
     if intent == "smalltalk":
         return smalltalk_response()
 
+    if intent == "document_query":
+        return controlled_document_summary_response(q)
+
     if intent == "diagram":
         if domain == "QA":
             return controlled_qa_diagram_response()
@@ -572,7 +630,7 @@ def route(q):
             return controlled_release_diagram_response()
         if domain == "IA y Agentes":
             return controlled_ai_agents_diagram_response()
-        if "nexera" in lower and any(x in lower for x in ["ai", "ia", "agente", "agentes", "arquitectura"]):
+        if "nexera" in lower and has_any(lower, ["ai", "ia", "agente", "agentes", "arquitectura"]):
             return controlled_nexera_ai_diagram_response()
         return controlled_general_services_diagram_response()
 
@@ -582,26 +640,30 @@ def route(q):
     if intent == "services" and depth == "normal":
         return controlled_services_response()
 
-    if domain == "DevOps" and any(x in lower for x in ["de qué se trata", "de que se trata", "qué es", "que es", "servicio devops"]):
+    if domain == "DevOps" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio devops"]):
         return controlled_devops_response()
 
     if domain:
         contextual_query = build_domain_query(q, domain, depth)
+
         if domain in ["QA", "DevOps", "Release Management", "Assessment", "IA y Agentes"]:
             return technical(contextual_query)
+
         return strategist(contextual_query)
 
     if intent == "services":
         return strategist(q)
+
     if intent == "tools":
         return technical(q)
+
     if intent == "experience":
         return strategist(q)
+
     if "qa" in lower and "pmo" in lower:
         return director(q)
 
-    memory = load()
-    topic = memory.get("topic", "")
+    topic = load().get("topic", "")
 
     if topic:
         contextual_query = f"""
@@ -613,6 +675,7 @@ Pregunta:
 """
         if topic in ["QA", "DevOps", "Release Management", "Assessment", "IA y Agentes"]:
             return technical(contextual_query)
+
         return strategist(contextual_query)
 
     return strategist(q)
