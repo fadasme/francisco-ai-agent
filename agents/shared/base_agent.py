@@ -1,5 +1,4 @@
-from langchain_ollama import ChatOllama
-from langchain_core.messages import HumanMessage
+from shared_core.llm.client import LLMClient
 
 from agents.shared.rag_service import search_context
 
@@ -13,11 +12,10 @@ class BaseAgent:
 
         self.role = role
 
-        self.llm = ChatOllama(
-            model="qwen2.5:7b",
-            temperature=0.3
+        self.llm = LLMClient(
+            provider="ollama",
+            model="qwen2.5:7b"
         )
-
 
     def build_rag_query(
         self,
@@ -25,7 +23,6 @@ class BaseAgent:
     ):
 
         lower = query.lower()
-
 
         if "qa" in lower:
 
@@ -36,7 +33,6 @@ Priorizar documentos relacionados con:
 QA, calidad de software, testing, automatización QA, integración QA DevOps, entregables QA, recursos QA.
 """
 
-
         if "devops" in lower:
 
             return f"""
@@ -46,7 +42,6 @@ Priorizar documentos relacionados con:
 DevOps, CI/CD, Jenkins, Sonarqube, Azure DevOps, DORA Metrics, casos DevOps, Banco Pichincha, OnnetFibra, Workmate.
 """
 
-
         if "pmo" in lower:
 
             return f"""
@@ -55,7 +50,6 @@ DevOps, CI/CD, Jenkins, Sonarqube, Azure DevOps, DORA Metrics, casos DevOps, Ban
 Priorizar documentos relacionados con:
 PMO, Value Management Office, roadmap, gobierno, proyectos activos, KPIs.
 """
-
 
         if (
             "servicio" in lower
@@ -72,10 +66,7 @@ Priorizar documentos relacionados con:
 Servicios Nexera, PMO, QA, DevOps, automatización, IA, Release Management.
 """
 
-
         return query
-
-
 
     def run(
         self,
@@ -143,16 +134,11 @@ INSTRUCCIÓN FINAL:
 Genera una respuesta propia, basada en el contexto y respetando el formato del rol.
 """
 
-        response = self.llm.invoke(
-            [
-                HumanMessage(
-                    content=prompt
-                )
-            ]
+        response = self.llm.generate(
+            prompt
         )
 
         return {
-            "response": response.content,
+            "response": response,
             "sources": rag["sources"]
         }
-
