@@ -1,17 +1,9 @@
 
-from langchain_chroma import Chroma
-from langchain_ollama import OllamaEmbeddings
+from shared_core.rag.chroma_service import ChromaService
 
 
-DB_PATH = "memory/vectorstore/chroma"
-
-embeddings = OllamaEmbeddings(
-    model="nomic-embed-text"
-)
-
-vectorstore = Chroma(
-    persist_directory=DB_PATH,
-    embedding_function=embeddings
+rag = ChromaService(
+    db_path="memory/vectorstore/chroma"
 )
 
 
@@ -186,8 +178,8 @@ def boost_by_topic(docs, query):
 
 
 def search_context(query, k=50):
-    docs = vectorstore.similarity_search(
-        query,
+    docs = rag.similarity_search(
+        query=query,
         k=k
     )
 
@@ -196,37 +188,14 @@ def search_context(query, k=50):
         query
     )
 
-    unique = []
-    seen = set()
+    docs = rag.unique_sources(
+        docs=docs,
+        limit=8
+    )
 
-    for doc in docs:
-        source = doc.metadata.get(
-            "source",
-            ""
-        )
-
-        if source not in seen:
-            unique.append(doc)
-            seen.add(source)
-
-    docs = unique[:8]
-
-    context = []
-    sources = []
-
-    for doc in docs:
-        context.append(doc.page_content)
-        sources.append(
-            doc.metadata.get(
-                "source",
-                "desconocido"
-            )
-        )
-
-    return {
-        "context": "\n\n".join(context),
-        "sources": sources
-    }
+    return rag.build_context(
+        docs
+    )
 
 
 def search(query, k=8):
@@ -258,6 +227,3 @@ if __name__ == "__main__":
 
     for source in result["sources"]:
         print("-", source)
-
-    print("\nContexto:\n")
-    print(result["context"][:3000])
