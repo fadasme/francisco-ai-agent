@@ -78,21 +78,22 @@ Si la consulta pregunta:
 - pasos
 - fases
 
-Responder con:
+Responder desde la perspectiva estratégica, no técnica:
 
 # Resumen ejecutivo
 
-# Fases
+## Objetivo
 
-# Principios
+## Priorización
 
-# Próximos pasos
+## Secuencia sugerida
 
-No repetir secciones.
-No repetir títulos.
-No repetir contenido.
+## Principios
+
+## Próximos pasos
+
+No entrar en detalle de arquitectura, QA o DevOps salvo para marcar prioridades o dependencias de alto nivel.
 """
     )
 
     return agent.run(query)
-

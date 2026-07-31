@@ -1,125 +1,159 @@
-import streamlit as st
-import subprocess
+import os
 import re
+import subprocess
+import sys
+from pathlib import Path
+
+import streamlit as st
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SHARED_CORE_ROOT = Path("/Users/fadasme/AI-Projects/shared-core")
+
+
+def run_coordinator(prompt: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            sys.executable,
+            "-u",
+            "-m",
+            "agents.coordinator.src.main",
+        ],
+        cwd=str(PROJECT_ROOT),
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join(
+                [
+                    str(PROJECT_ROOT),
+                    str(SHARED_CORE_ROOT),
+                ]
+            ),
+        },
+        input=f"{prompt}\nsalir\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def normalize_response(text: str) -> str:
+    cleaned = text.replace("Tú:", "").replace("Agente:", "").strip()
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
+
+
+def extract_mermaid(text: str) -> tuple[str, str | None]:
+    pattern = r"```mermaid(.*?)```"
+    match = re.search(pattern, text, re.DOTALL)
+    if not match:
+        return text, None
+
+    mermaid = match.group(1).strip()
+    cleaned = text.replace(match.group(0), "").strip()
+    return cleaned, mermaid
+
+
+def parse_sources(text: str) -> list[str]:
+    if "Fuentes:" not in text:
+        return []
+
+    sources_block = text.split("Fuentes:", 1)[1].strip()
+    sources = []
+    for line in sources_block.splitlines():
+        item = line.strip().lstrip("-").strip()
+        if item:
+            sources.append(item)
+    return sources
+
 
 st.set_page_config(
     page_title="Nexera AI",
     page_icon="🚀",
-    layout="wide"
+    layout="wide",
 )
-
-st.title("🚀 Nexera AI")
-st.caption("PMO | QA | DevOps | IA | Agentes")
 
 if "messages" not in st.session_state:
-    st.session_state.messages=[]
+    st.session_state.messages = []
 
-for m in st.session_state.messages:
+if "last_sources" not in st.session_state:
+    st.session_state.last_sources = []
 
-    with st.chat_message(m["role"]):
-        st.markdown(
-            m["content"]
-        )
+if "last_status" not in st.session_state:
+    st.session_state.last_status = "Listo"
 
-prompt=st.chat_input(
-    "Pregunta algo a Nexera..."
-)
+with st.sidebar:
+    st.title("Nexera AI")
+    st.caption("PMO | QA | DevOps | IA | Agentes")
+    st.metric("Mensajes", len(st.session_state.messages))
+    if st.button("Nueva conversación", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.last_sources = []
+        st.session_state.last_status = "Conversación reiniciada"
+        st.rerun()
+    st.caption(f"Estado: {st.session_state.last_status}")
+    if st.session_state.last_sources:
+        with st.expander("Últimas fuentes"):
+            for source in st.session_state.last_sources:
+                st.write(f"- {source}")
+
+st.title("🚀 Nexera AI")
+st.caption("Consola local de agentes con RAG, coordinación y memoria de sesión.")
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+prompt = st.chat_input("Pregunta algo a Nexera...")
 
 if prompt:
-
-    st.session_state.messages.append(
-        {
-            "role":"user",
-            "content":prompt
-        }
-    )
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    st.session_state.last_status = "Procesando consulta"
 
     with st.chat_message("user"):
         st.markdown(prompt)
 
     with st.spinner("Pensando..."):
+        result = run_coordinator(prompt)
+        response = result.stdout or ""
 
-        result=subprocess.run(
-            [
-                "python",
-                "agents/coordinator/src/main.py"
-            ],
-            input=f"{prompt}\nsalir\n",
-            text=True,
-            capture_output=True
-        )
+        if result.returncode != 0 and not response.strip():
+            response = "Error al ejecutar el coordinador.\n\nSTDERR:\n" + result.stderr
+            st.session_state.last_status = "Error"
+        else:
+            st.session_state.last_status = "Respuesta generada"
 
-        response=result.stdout
+        response = normalize_response(response)
+        cleaned_response, mermaid = extract_mermaid(response)
+        sources = parse_sources(response)
+        st.session_state.last_sources = sources
 
-        response=response.replace(
-            "Tú:",
-            ""
-        )
+        if not cleaned_response and not mermaid:
+            cleaned_response = "No se obtuvo una respuesta útil del coordinador."
 
-        response=response.replace(
-            "Agente:",
-            ""
-        )
+        with st.chat_message("assistant"):
+            if cleaned_response:
+                st.markdown(cleaned_response)
 
-        pattern=r"```mermaid(.*?)```"
-
-        m=re.search(
-            pattern,
-            response,
-            re.DOTALL
-        )
-
-        if m:
-
-            mermaid=m.group(1)
-
-            cleaned=response.replace(
-                m.group(0),
-                ""
-            )
-
-            with st.chat_message(
-                "assistant"
-            ):
-
-                st.markdown(
-                    cleaned
-                )
-
+            if mermaid:
                 st.components.v1.html(
                     f"""
                     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-
                     <script>
                     mermaid.initialize({{startOnLoad:true}});
                     </script>
-
                     <div class="mermaid">
                     {mermaid}
                     </div>
                     """,
-                    height=800
+                    height=800,
                 )
 
-            st.session_state.messages.append(
-                {
-                    "role":"assistant",
-                    "content":cleaned
-                }
-            )
+            if result.stderr and result.returncode != 0:
+                with st.expander("Detalles técnicos"):
+                    st.code(result.stderr, language="text")
 
-        else:
-
-            with st.chat_message(
-                "assistant"
-            ):
-                st.markdown(
-                    response
-                )
-
-            st.session_state.messages.append(
-                {
-                    "role":"assistant",
-                    "content":response
-                }
-            )
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": cleaned_response or response,
+            }
+        )

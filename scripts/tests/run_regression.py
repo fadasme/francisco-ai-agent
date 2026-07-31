@@ -43,6 +43,67 @@ TESTS = [
             "KPIs",
             "Roadmap"
         ]
+    },
+
+    {
+        "query":"Necesito arquitectura para integrar CRM, ERP y portal web",
+        "intent":"architecture",
+        "contains":[
+            "Arquitectura",
+            "Componentes",
+            "Integraciones"
+        ]
+    },
+
+    {
+        "query":"Necesito QA para una funcionalidad de login",
+        "intent":"qa",
+        "contains":[
+            "QA",
+            "Casos de prueba",
+            "Criterios de aceptación"
+        ]
+    },
+
+    {
+        "query":"Necesito DevOps para CI/CD y despliegue a producción",
+        "intent":"devops",
+        "contains":[
+            "DevOps",
+            "Flujo recomendado",
+            "Riesgos"
+        ]
+    },
+
+    {
+        "query":"Necesito una revisión completa de la solución",
+        "intent":"implementation",
+        "contains":[
+            "Arquitectura",
+            "Calidad",
+            "Operación",
+            "Implementación técnica"
+        ]
+    },
+
+    {
+        "query":"Necesito frontend para la pantalla de login",
+        "intent":"frontend",
+        "contains":[
+            "Frontend",
+            "Interfaz",
+            "Componentes"
+        ]
+    },
+
+    {
+        "query":"Necesito backend para una API de login",
+        "intent":"backend",
+        "contains":[
+            "Backend",
+            "Endpoints",
+            "Modelos"
+        ]
     }
 
 ]
@@ -128,6 +189,11 @@ for test in TESTS:
         f"Score: {local_score}/{len(test['contains'])}"
     )
 
+    print(
+        "Response preview:",
+        response[:240].replace("\n", " ")
+    )
+
 
 print(
     "\n=========================="
@@ -149,4 +215,3 @@ else:
     print(
         "\n❌ Intent failures"
     )
-

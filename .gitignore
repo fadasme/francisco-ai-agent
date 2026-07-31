@@ -1,52 +1,32 @@
 # Python
+.venv/
 __pycache__/
-*.py[cod]
+*.pyc
 *.pyo
 *.pyd
-*.so
 
-# Virtual environments
-.venv/
-venv/
-
-# Environment variables
+# Environment
 .env
+.env.*
+!.env.example
 
-# Logs
-*.log
-logs/
-
-# macOS
+# Mac
 .DS_Store
+
+# Outputs / generated files
+output/
+outputs/
+logs/
+history/
+memory/
+
+# Data local
+data/
 
 # IDE
 .vscode/
 .idea/
 
-# Data
-data/private/
-data/raw/
-
-# Vector DB
-memory/vectorstore/
-chroma/
-qdrant_storage/
-
-# Models
-models/
-*.gguf
-
-# Temp
-tmp/
-temp/
-.cache/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Node
-node_modules/
-
-# Build
-dist/
-build/
+# Temporary
+*.tmp
+*.log

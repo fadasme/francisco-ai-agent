@@ -1,5 +1,11 @@
 from pathlib import Path
+import re
 
+from agents.architect.src.main import handle as architect
+from agents.backend.src.main import handle as backend
+from agents.frontend.src.main import handle as frontend
+from agents.devops.src.main import handle as devops
+from agents.qa.src.main import handle as qa
 from agents.technical.src.main import handle as technical
 from agents.strategist.src.main import handle as strategist
 from agents.director.src.main import handle as director
@@ -13,8 +19,14 @@ def has_any(text, items):
     return any(x in text for x in items)
 
 
+def has_ui_term(text):
+    return re.search(r"\bui\b", text) is not None
+
+
 def detect_domain(q):
     lower = q.lower()
+    if "arquitect" in lower or "architecture" in lower:
+        return "Architecture"
     if "devops" in lower:
         return "DevOps"
     if "qa" in lower or "calidad" in lower or "testing" in lower:
@@ -25,6 +37,10 @@ def detect_domain(q):
         return "Release Management"
     if "assessment" in lower:
         return "Assessment"
+    if "frontend" in lower or has_ui_term(lower) or "interfaz" in lower or "pantalla" in lower:
+        return "Frontend"
+    if "backend" in lower or "api" in lower or "endpoint" in lower or "endpoints" in lower:
+        return "Backend"
     if has_any(lower, ["ia", "ai", "agente", "agentes", "ollama", "openclaw", "llm", "rag"]):
         return "IA y Agentes"
     return ""
@@ -44,10 +60,26 @@ def detect_intent(q):
         return "document_query"
 
     if has_any(lower, [
-        "diagrama", "diagrama mermaid", "arquitectura", "flujo", "roadmap visual",
-        "dibuja", "grafico", "gráfico", "haz un esquema", "esquema visual", "mapa visual"
+        "diagrama", "diagrama mermaid", "mermaid", "grafico", "gráfico",
+        "haz un esquema", "esquema visual", "mapa visual", "flujo visual",
+        "dibuja", "dibujame", "representa visualmente"
     ]):
         return "diagram"
+
+    if has_any(lower, ["arquitectura", "patrones", "integración", "componentes", "tradeoffs"]):
+        return "architecture"
+
+    if has_any(lower, ["frontend", "interfaz", "pantalla", "pantallas", "react", "streamlit"]) or has_ui_term(lower):
+        return "frontend"
+
+    if has_any(lower, ["backend", "api", "apis", "endpoint", "endpoints", "fastapi", "persistencia"]):
+        return "backend"
+
+    if has_any(lower, ["qa", "calidad", "testing", "pruebas", "cobertura", "automatización qa"]):
+        return "qa"
+
+    if has_any(lower, ["devops", "ci/cd", "pipeline", "pipelines", "release", "despliegue", "observabilidad"]):
+        return "devops"
 
     if has_any(lower, [
         "caso de prueba", "casos de prueba", "prueba funcional", "pruebas funcionales",
@@ -55,6 +87,13 @@ def detect_intent(q):
         "caso unitario", "criterios de aceptación", "criterios de aceptacion"
     ]):
         return "test_case"
+
+    if has_any(lower, [
+        "revisión completa", "revision completa", "visión completa", "vision completa",
+        "revisión de la solución", "revision de la solución", "revision de la solucion",
+        "análisis completo", "analisis completo", "evaluación completa", "evaluacion completa"
+    ]):
+        return "director"
 
     if has_any(lower, ["herramienta", "herramientas", "stack", "tecnología", "tecnologias"]):
         return "tools"
@@ -121,6 +160,9 @@ Necesito un poco más de contexto para responder con precisión.
 4. Release Management
 5. Assessment
 6. IA y Agentes
+7. Arquitectura
+8. Frontend
+9. Backend
 """,
         "sources": []
     }
@@ -133,7 +175,7 @@ Hola Nexera.
 
 Estoy operativo.
 
-Puedes preguntarme sobre servicios, documentos cargados, diagramas, casos de prueba, PMO, QA, DevOps, Release Management e IA.
+Puedes preguntarme sobre servicios, documentos cargados, diagramas, arquitectura, frontend, backend, casos de prueba, PMO, QA, DevOps, Release Management e IA.
 """,
         "sources": []
     }
@@ -150,6 +192,9 @@ Nexera implementa servicios tecnológicos orientados a gestión, calidad, automa
 
 - PMO y Value Management Office
 - QA funcional y calidad software
+- Arquitectura de soluciones
+- Frontend y UI
+- Backend y APIs
 - DevOps y CI/CD
 - Release Management
 - Automatización
@@ -225,6 +270,72 @@ Servicio orientado a implementar prácticas DevOps, automatización, CI/CD, Rele
             "data/private/knowledge/devops_experience.md",
             "data/private/knowledge/cases/banco_pichincha.md",
             "data/private/knowledge/cases/workmate.md",
+            "data/private/knowledge/cases/onnetfibra.md"
+        ]
+    }
+
+
+def controlled_architecture_response():
+    return {
+        "response": """
+# Servicio Arquitectura Nexera
+
+## Qué es
+
+Servicio orientado a diseñar soluciones técnicas con foco en integración, mantenibilidad, escalabilidad y evolución progresiva.
+
+## Qué incluye
+
+- Definición de componentes
+- Integración entre sistemas
+- Evaluación de tradeoffs
+- Patrones de diseño
+- Decisiones de escalabilidad
+
+## Enfoque Nexera
+
+- diseño pragmático
+- bajo acoplamiento
+- claridad de límites
+- evolución incremental
+- evitar sobreingeniería
+""",
+        "sources": [
+            "data/private/knowledge/services.md",
+            "data/private/knowledge/services/ai_agents.md"
+        ]
+    }
+
+
+def controlled_qa_response():
+    return {
+        "response": """
+# Servicio QA Nexera
+
+## Qué es
+
+Servicio orientado a validar calidad funcional y técnica con foco en cobertura, riesgos y automatización progresiva.
+
+## Qué incluye
+
+- Estrategia de pruebas
+- Casos de prueba funcionales
+- Casos de prueba unitarios
+- Criterios de aceptación
+- Automatización QA
+- Riesgos de calidad
+
+## Enfoque Nexera
+
+- calidad temprana
+- validación práctica
+- cobertura útil
+- automatización progresiva
+- foco en valor de negocio
+""",
+        "sources": [
+            "data/private/knowledge/services/qa.md",
+            "data/private/knowledge/qa_experience.md",
             "data/private/knowledge/cases/onnetfibra.md"
         ]
     }
@@ -637,16 +748,56 @@ def route(q):
     if intent == "test_case":
         return technical(build_test_case_query(q))
 
+    if intent == "director":
+        return director(q)
+
     if intent == "services" and depth == "normal":
+        if domain == "Frontend":
+            return frontend(q)
+        if domain == "Backend":
+            return backend(q)
+        if domain == "Architecture":
+            return controlled_architecture_response()
+        if domain == "QA":
+            return controlled_qa_response()
+        if domain == "DevOps":
+            return controlled_devops_response()
         return controlled_services_response()
 
     if domain == "DevOps" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio devops"]):
         return controlled_devops_response()
 
+    if domain == "Frontend" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio frontend"]):
+        return frontend(q)
+
+    if domain == "Backend" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio backend"]):
+        return backend(q)
+
+    if domain == "Architecture" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio arquitectura"]):
+        return controlled_architecture_response()
+
+    if domain == "QA" and has_any(lower, ["de qué se trata", "de que se trata", "qué es", "que es", "servicio qa"]):
+        return controlled_qa_response()
+
     if domain:
         contextual_query = build_domain_query(q, domain, depth)
 
-        if domain in ["QA", "DevOps", "Release Management", "Assessment", "IA y Agentes"]:
+        if domain == "Frontend":
+            return frontend(contextual_query)
+
+        if domain == "Backend":
+            return backend(contextual_query)
+
+        if domain == "Architecture":
+            return architect(contextual_query)
+
+        if domain == "QA":
+            return qa(contextual_query)
+
+        if domain == "DevOps":
+            return devops(contextual_query)
+
+        if domain in ["Release Management", "Assessment", "IA y Agentes"]:
             return technical(contextual_query)
 
         return strategist(contextual_query)

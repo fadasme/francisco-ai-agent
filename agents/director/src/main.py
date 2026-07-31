@@ -1,57 +1,38 @@
-from agents.technical.src.main import handle as technical
+from agents.architect.src.main import handle as architect
+from agents.devops.src.main import handle as devops
+from agents.qa.src.main import handle as qa
 from agents.strategist.src.main import handle as strategist
+from agents.technical.src.main import handle as technical
 
 
 def handle(query):
 
     strat = strategist(query)
+    arch = architect(query)
+    quality = qa(query)
+    ops = devops(query)
     tech = technical(query)
 
     response = f"""
 # Resumen ejecutivo
-Implementar QA dentro de una PMO clínica requiere combinar gobierno de proyectos, foco en proyectos activos, calidad temprana, automatización progresiva y métricas de seguimiento.
+{strat["response"].strip()}
 
-# Modelo recomendado
-- PMO habilitante tipo Value Management Office.
-- QA integrado desde etapas tempranas.
-- Gobierno liviano con KPIs.
-- Automatización gradual.
-- Roadmap con quick wins.
+# Arquitectura
+{arch["response"].strip()}
 
-# Fases
-1. Levantamiento de proyectos activos.
-2. Diagnóstico de calidad y madurez QA/DevOps.
-3. Definición del modelo operativo PMO + QA.
-4. Priorización de quick wins.
-5. Implementación de KPIs y tableros.
-6. Roadmap de escalamiento.
+# Calidad
+{quality["response"].strip()}
 
-# Capacidades técnicas a integrar
-- QA funcional.
-- Automatización progresiva.
-- Release Management.
-- Jenkins.
-- Sonarqube.
-- DORA Metrics.
+# Operación
+{ops["response"].strip()}
 
-# Riesgos
-- Sobreingeniería.
-- Falta de foco en valor de negocio.
-- Automatizar sin criterio.
-- KPIs mal definidos.
-- Resistencia al cambio.
-
-# Próximos pasos
-1. Definir cartera de proyectos activos.
-2. Levantar situación actual QA/DevOps.
-3. Identificar quick wins.
-4. Diseñar modelo de gobierno.
-5. Definir roadmap PMO + QA.
+# Implementación técnica
+{tech["response"].strip()}
 """
 
     sources = list(
         dict.fromkeys(
-            strat["sources"] + tech["sources"]
+            strat["sources"] + arch["sources"] + quality["sources"] + ops["sources"] + tech["sources"]
         )
     )
 
